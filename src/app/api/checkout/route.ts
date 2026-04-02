@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe';
+import { getStripe } from '@/lib/stripe';
 import { createClient } from '@/lib/supabase';
 
 const PREMIUM_PRICE_ID = process.env.STRIPE_PREMIUM_PRICE_ID; // Must be set in .env.local
@@ -13,6 +13,7 @@ export async function POST(req: Request) {
   }
 
   try {
+    const stripe = getStripe();
     const supabase = createClient();
     const { data: { session } } = await supabase.auth.getSession();
 

@@ -1,6 +1,12 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { PropertyDetails, UserFinancials, calculateCashflow } from '@/lib/calculators';
+import {
+  PropertyDetails,
+  UserFinancials,
+  calculateCashflow,
+  calculateStampDuty,
+  calculateLMI
+} from '@/lib/calculators';
 
 export function generateScenarioPDF(
   property: PropertyDetails,
@@ -8,6 +14,9 @@ export function generateScenarioPDF(
   scenarioName: string = "Property Investment Scenario"
 ) {
   const cashflow = calculateCashflow(property, user);
+  const stampDuty = calculateStampDuty(property.price, property.state, property.isFirstHomeBuyer);
+  const lmi = calculateLMI(property.price, property.deposit);
+  const totalRequired = property.deposit + stampDuty + lmi;
   const doc = new jsPDF();
 
   // Header
@@ -51,9 +60,9 @@ export function generateScenarioPDF(
     startY: finalY1 + 10,
     head: [['Upfront Costs (Estimates)', 'Amount']],
     body: [
-      ['Stamp Duty', `$${cashflow.upfrontCosts.stampDuty.toLocaleString()}`],
-      ['LMI (if applicable)', `$${cashflow.upfrontCosts.lmi.toLocaleString()}`],
-      ['Total Upfront Required', `$${cashflow.upfrontCosts.totalRequired.toLocaleString()}`],
+      ['Stamp Duty', `$${Math.round(stampDuty).toLocaleString()}`],
+      ['LMI (if applicable)', `$${Math.round(lmi).toLocaleString()}`],
+      ['Total Upfront Required', `$${Math.round(totalRequired).toLocaleString()}`],
     ],
     theme: 'grid',
     headStyles: { fillColor: [79, 70, 229] },
@@ -65,16 +74,16 @@ export function generateScenarioPDF(
     startY: finalY2 + 10,
     head: [['Yearly Cashflow Breakdown', 'Amount']],
     body: [
-      ['Gross Rental Income', `$${cashflow.yearly.grossRent.toLocaleString()}`],
-      ['Interest Repayments', `-$${cashflow.yearly.expenses.interest.toLocaleString()}`],
-      ['Other Expenses (Strata, Council, etc.)', `-$${(cashflow.yearly.expenses.strata + cashflow.yearly.expenses.council + cashflow.yearly.expenses.water + cashflow.yearly.expenses.maintenance + cashflow.yearly.expenses.management).toLocaleString()}`],
-      ['Pre-Tax Cashflow', `$${Math.round(cashflow.yearly.preTaxCashflow).toLocaleString()}`],
-      ['Estimated Tax Refund (Negative Gearing)', `$${Math.round(cashflow.yearly.taxRefund).toLocaleString()}`],
-      ['Post-Tax Cashflow (True Out-of-Pocket)', `$${Math.round(cashflow.yearly.postTaxCashflow).toLocaleString()}`],
+      ['Gross Rental Income', `$${Math.round(cashflow.grossRentYearly).toLocaleString()}`],
+      ['Interest Repayments', `-$${Math.round(cashflow.breakdown.interest).toLocaleString()}`],
+      ['Other Expenses (Strata, Council, etc.)', `-$${Math.round(cashflow.breakdown.strata + cashflow.breakdown.council + cashflow.breakdown.water + cashflow.breakdown.maintenance + cashflow.breakdown.management).toLocaleString()}`],
+      ['Pre-Tax Cashflow', `$${Math.round(cashflow.preTaxCashflowYearly).toLocaleString()}`],
+      ['Estimated Tax Refund (Negative Gearing)', `$${Math.round(cashflow.taxRefund).toLocaleString()}`],
+      ['Post-Tax Cashflow (True Out-of-Pocket)', `$${Math.round(cashflow.postTaxCashflowYearly).toLocaleString()}`],
     ],
     theme: 'grid',
     headStyles: { fillColor: [15, 118, 110] }, // Indigo-700
-    foot: [['Weekly Post-Tax Impact', `$${Math.round(cashflow.weekly.postTaxCashflow).toLocaleString()} / week`]],
+    foot: [['Weekly Post-Tax Impact', `$${Math.round(cashflow.weeklyPostTax).toLocaleString()} / week`]],
     footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' }
   });
 
