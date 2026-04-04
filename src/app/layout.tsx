@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { CelebrationWrapper } from "@/components/ui/CelebrationWrapper";
 
 export const metadata: Metadata = {
-  title: "AU Property Pathfinder | Learn by Challenge",
-  description: "Gamified property investing scenarios with real 2026 rules.",
+  title: "AU Property Learner",
+  description: "Master Australian property investment through interactive challenges",
 };
 
 export default function RootLayout({
@@ -12,8 +13,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en">
+      <body className="min-h-screen bg-background text-foreground font-sans">
+        <CelebrationWrapper>{children}</CelebrationWrapper>
+      </body>
     </html>
   );
 }

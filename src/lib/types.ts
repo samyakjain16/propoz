@@ -1,0 +1,252 @@
+// ── Question Types ──────────────────────────────────────────
+
+export type QuestionType =
+  | "bucket-sort"
+  | "drag-arrange"
+  | "card-picker"
+  | "balance-scale"
+  | "slider-explorer"
+  | "match-pairs"
+  | "swipe-cards"
+  | "build-stack"
+  | "decision-tree"
+  | "tap-map"
+  | "money-flow";
+
+export interface BaseQuestion {
+  id: string;
+  type: QuestionType;
+  xp: number;
+}
+
+export interface BucketSortQuestion extends BaseQuestion {
+  type: "bucket-sort";
+  instruction: string;
+  buckets: string[];
+  items: { label: string; icon?: string; correctBucket: number }[];
+  explanation: string;
+}
+
+export interface DragArrangeQuestion extends BaseQuestion {
+  type: "drag-arrange";
+  instruction: string;
+  items: { label: string; icon?: string }[];
+  correctOrder: number[];
+  explanation: string;
+}
+
+export interface CardPickerQuestion extends BaseQuestion {
+  type: "card-picker";
+  scenario: string;
+  cards: {
+    title: string;
+    image?: string;
+    icon?: string;
+    color?: string;
+    stats: { label: string; value: string }[];
+  }[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface BalanceScaleQuestion extends BaseQuestion {
+  type: "balance-scale";
+  instruction: string;
+  leftLabel: string;  // e.g. "Income"
+  rightLabel: string; // e.g. "Expenses"
+  items: { label: string; value: number; side: "left" | "right" }[];
+  /** After placing all items, which side should be heavier? */
+  correctHeavier: "left" | "right" | "balanced";
+  followUpQuestion: string; // e.g. "Is this property positively or negatively geared?"
+  followUpOptions: string[];
+  correctFollowUp: number;
+  explanation: string;
+}
+
+export interface SliderExplorerQuestion extends BaseQuestion {
+  type: "slider-explorer";
+  scenario: string;
+  sliders: {
+    label: string;
+    min: number;
+    max: number;
+    step: number;
+    defaultValue: number;
+    unit: string; // "$", "%", "years"
+    prefix?: string;
+  }[];
+  /** Formula label displayed, e.g. "Monthly Cashflow" */
+  outputLabel: string;
+  outputUnit: string;
+  /** JS expression using slider values by index: s0, s1, s2... */
+  formula: string;
+  /** The question after they explore */
+  question: string;
+  options: string[];
+  correctOption: number;
+  explanation: string;
+}
+
+export interface MatchPairsQuestion extends BaseQuestion {
+  type: "match-pairs";
+  instruction: string;
+  leftItems: { id: string; label: string }[];
+  rightItems: { id: string; label: string }[];
+  correctPairs: [string, string][]; // [leftId, rightId]
+  explanation: string;
+}
+
+export interface SwipeCardsQuestion extends BaseQuestion {
+  type: "swipe-cards";
+  instruction: string;
+  rightLabel: string; // e.g. "Yes" or "Deductible"
+  leftLabel: string;  // e.g. "No" or "Not Deductible"
+  cards: { label: string; description?: string; correct: "left" | "right" }[];
+  explanation: string;
+}
+
+export interface BuildStackQuestion extends BaseQuestion {
+  type: "build-stack";
+  scenario: string;
+  instruction: string;
+  availableBlocks: { label: string; value: number; included: boolean }[];
+  /** What the total should be if correct blocks are selected */
+  correctTotal: number;
+  tolerance: number;
+  unit: string;
+  explanation: string;
+}
+
+// ── Decision Tree (branching yes/no path) ─────────────────
+
+export interface TreeLeaf {
+  result: string;
+  resultIcon: string; // emoji
+}
+
+export interface TreeBranch {
+  question: string;
+  yes: TreeNode;
+  no: TreeNode;
+}
+
+export type TreeNode = TreeLeaf | TreeBranch;
+
+export interface DecisionTreeQuestion extends BaseQuestion {
+  type: "decision-tree";
+  instruction: string;
+  tree: TreeBranch;
+  followUpQuestion: string;
+  followUpOptions: string[];
+  correctFollowUp: number;
+  explanation: string;
+}
+
+// ── Tap Map (interactive Australia map) ───────────────────
+
+export interface TapMapQuestion extends BaseQuestion {
+  type: "tap-map";
+  instruction: string;
+  stateData: Record<string, {
+    label: string;
+    value?: number; // for heat-map intensity
+  }>;
+  correctStates: string[];
+  multiSelect?: boolean;
+  explanation: string;
+}
+
+// ── Money Flow (animated pipeline diagram) ────────────────
+
+export interface MoneyFlowQuestion extends BaseQuestion {
+  type: "money-flow";
+  instruction: string;
+  nodes: {
+    id: string;
+    label: string;
+    icon: string; // emoji
+    column: number; // 0=left, 1=middle, 2=right
+    row: number;
+  }[];
+  correctFlow: [string, string][]; // ordered [fromId, toId] pairs
+  explanation: string;
+}
+
+export type Question =
+  | BucketSortQuestion
+  | DragArrangeQuestion
+  | CardPickerQuestion
+  | BalanceScaleQuestion
+  | SliderExplorerQuestion
+  | MatchPairsQuestion
+  | SwipeCardsQuestion
+  | BuildStackQuestion
+  | DecisionTreeQuestion
+  | TapMapQuestion
+  | MoneyFlowQuestion;
+
+// ── Module / Lesson Structure ───────────────────────────────
+
+export interface Lesson {
+  id: string;
+  title: string;
+  description: string;
+  questions: Question[];
+}
+
+export interface Module {
+  id: string;
+  number: number;
+  title: string;
+  description: string;
+  icon: string;
+  color: string;
+  image: string;
+  free: boolean;
+  lessons: Lesson[];
+}
+
+// ── User Progress ───────────────────────────────────────────
+
+export type AustralianState = "NSW" | "VIC" | "QLD" | "WA" | "SA" | "TAS" | "ACT" | "NT";
+
+export interface LessonProgress {
+  completed: boolean;
+  score: number;
+  bestScore: number;
+  xpEarned: number;
+}
+
+export interface UserProgress {
+  state: AustralianState;
+  xp: number;
+  level: number;
+  streak: number;
+  longestStreak: number;
+  lastActiveDate: string;
+  hearts: number;
+  heartsLastRefill: string; // ISO date
+  dailyChallengeDate: string; // last completed daily challenge date
+  lessons: Record<string, LessonProgress>;
+  badges: string[];
+}
+
+// ── Badges ──────────────────────────────────────────────────
+
+export interface BadgeDefinition {
+  id: string;
+  name: string;
+  description: string;
+  icon: string; // emoji or SVG id
+  tier: "bronze" | "silver" | "gold" | "diamond";
+  condition: (progress: UserProgress) => boolean;
+}
+
+export const MAX_HEARTS = 5;
+
+export const LEVELS = [
+  { name: "Beginner Investor", minXp: 0 },
+  { name: "Informed Buyer", minXp: 500 },
+  { name: "Property Analyst", minXp: 1500 },
+  { name: "Portfolio Strategist", minXp: 3500 },
+] as const;
