@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, House, Buildings, ChartLineUp, Sparkle, Clock, Target, ArrowRight } from "@phosphor-icons/react";
+import { MapPin, House, Buildings, ChartLineUp, Sparkle, Clock, Target, ArrowRight, ShieldCheck } from "@phosphor-icons/react";
 import Button from "@/components/ui/Button";
 import { completeOnboarding } from "@/lib/progress";
 import { AustralianState, BuyingTimeline, InvestmentGoal } from "@/lib/types";
@@ -49,6 +49,7 @@ export default function OnboardingPage() {
   const [selected, setSelected] = useState<AustralianState | null>(null);
   const [timeline, setTimeline] = useState<BuyingTimeline | null>(null);
   const [goal, setGoal] = useState<InvestmentGoal | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   function handleStep1() {
     if (!selected) return;
@@ -60,9 +61,14 @@ export default function OnboardingPage() {
     setStep(3);
   }
 
+  function handleStep3() {
+    if (!goal) return;
+    setStep(4);
+  }
+
   function handleFinish() {
-    if (!selected || !timeline || !goal) return;
-    completeOnboarding(selected, timeline, goal);
+    if (!selected || !timeline || !goal || !termsAccepted) return;
+    completeOnboarding(selected, timeline, goal, termsAccepted);
     router.push("/learn");
   }
 
@@ -110,7 +116,7 @@ export default function OnboardingPage() {
         <div className="max-w-md w-full">
           {/* Step indicator */}
           <div className="flex gap-2 mb-8">
-            {[1, 2, 3].map((s) => (
+            {[1, 2, 3, 4].map((s) => (
               <div
                 key={s}
                 className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
@@ -272,13 +278,72 @@ export default function OnboardingPage() {
                   ))}
                 </div>
 
-                <Button onClick={handleFinish} disabled={!goal} className="w-full py-4 text-base">
+                <Button onClick={handleStep3} disabled={!goal} className="w-full py-4 text-base">
+                  Continue <ArrowRight className="w-4 h-4 inline ml-1" weight="bold" />
+                </Button>
+              </motion.div>
+            )}
+            {step === 4 && (
+              <motion.div
+                key="step4"
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.22, ease: "easeInOut" }}
+                className="space-y-6"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck weight="fill" className="w-5 h-5 text-primary" />
+                    <h2 className="text-xl font-bold text-navy">One last thing</h2>
+                  </div>
+                  <p className="text-text-secondary text-sm">
+                    We take your privacy seriously. Please review and accept before starting.
+                  </p>
+                </div>
+
+                <div className="bg-surface border border-border rounded-2xl p-5 space-y-3 text-sm text-navy/80 leading-relaxed">
+                  <p>
+                    By continuing, you agree that your learning progress and profile data
+                    (including any contact details you add) may be used to personalise your
+                    experience and, if you choose, to connect you with Australian mortgage
+                    brokers or buyer's agents.
+                  </p>
+                  <p className="text-text-secondary text-xs">
+                    We never sell your data. You can delete your profile at any time from
+                    your profile settings.
+                  </p>
+                </div>
+
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setTermsAccepted((v) => !v)}
+                  className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl border-2 text-left transition-all focus:outline-none ${
+                    termsAccepted
+                      ? "border-primary bg-primary-light"
+                      : "border-border bg-surface hover:border-primary/40"
+                  }`}
+                >
+                  <div
+                    className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all ${
+                      termsAccepted ? "border-primary bg-primary" : "border-border"
+                    }`}
+                  >
+                    {termsAccepted && (
+                      <svg className="w-3 h-3 text-white" viewBox="0 0 12 12" fill="none">
+                        <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    )}
+                  </div>
+                  <span className="text-sm font-semibold text-navy">
+                    I agree to the Privacy Policy and Terms of Use
+                  </span>
+                </motion.button>
+
+                <Button onClick={handleFinish} disabled={!termsAccepted} className="w-full py-4 text-base">
                   Start Learning 🚀
                 </Button>
-
-                <p className="text-xs text-text-secondary text-center">
-                  You can update your preferences anytime in settings
-                </p>
               </motion.div>
             )}
           </AnimatePresence>
