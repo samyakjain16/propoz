@@ -33,7 +33,7 @@ export default function CardPicker({
               onClick={() => !submitted && setSelected(i)}
               disabled={submitted}
               transition={SPRING.snappy}
-              className={`relative w-full text-left rounded-3xl border-2 overflow-hidden transition-shadow ${
+              className={`focus:outline-none relative w-full text-left rounded-3xl border-2 overflow-hidden transition-shadow ${
                 submitted && isCorrectCard
                   ? "border-emerald-400 ring-4 ring-emerald-100 shadow-[0_0_24px_rgba(16,185,129,0.2)]"
                   : submitted && isThis && !isCorrect

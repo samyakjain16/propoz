@@ -36,9 +36,7 @@ export default function ModulePage() {
     return null;
   }
 
-  // Premium gate — DEV: disabled for testing
-  // eslint-disable-next-line no-constant-condition
-  if (false as boolean && !mod.free) {
+  if (!mod.free) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center px-4">
         <motion.div
@@ -136,7 +134,7 @@ export default function ModulePage() {
           const prevKey =
             index > 0 ? `${mod.id}/${mod.lessons[index - 1].id}` : null;
           const prevCompleted = !prevKey || progress.lessons[prevKey]?.completed;
-          const accessible = true; // DEV: all lessons unlocked for testing
+          const accessible = index === 0 || !!prevCompleted;
 
           return (
             <motion.div

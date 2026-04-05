@@ -113,7 +113,7 @@ export default function MoneyFlow({
           Tap two nodes to connect them ({connections.length}/{question.correctFlow.length})
         </p>
         {connections.length > 0 && !submitted && (
-          <button onClick={resetConnections} className="text-xs text-text-secondary hover:text-navy underline">
+          <button onClick={resetConnections} className="focus:outline-none text-xs text-text-secondary hover:text-navy underline">
             Reset
           </button>
         )}

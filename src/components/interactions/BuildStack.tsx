@@ -132,7 +132,7 @@ export default function BuildStack({
                 whileHover={!submitted ? { scale: 1.02, x: -4 } : undefined}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => toggle(i)}
-                className={`w-full flex items-center gap-3 px-3 py-3 rounded-2xl border-2 text-left transition-all ${
+                className={`w-full flex items-center gap-3 px-3 py-3 rounded-2xl border-2 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
                   submitted ? (blockCorrect ? "border-emerald-300 bg-emerald-50 shadow-[0_0_12px_rgba(16,185,129,0.15)]" : "border-rose-300 bg-rose-50 shadow-[0_0_12px_rgba(244,63,94,0.15)]")
                   : isSelected ? "border-primary bg-primary-light shadow-md" : "border-border bg-white hover:border-primary/30 shadow-sm"
                 }`}

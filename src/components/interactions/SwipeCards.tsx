@@ -40,6 +40,7 @@ export default function SwipeCards({
   const [results, setResults] = useState<("left" | "right")[]>([]);
   const [finished, setFinished] = useState(false);
   const [showStamp, setShowStamp] = useState<"left" | "right" | null>(null);
+  const [exitDir, setExitDir] = useState<"left" | "right">("right");
   const dragX = useMotionValue(0);
 
   // Derived transforms for tilt and background color
@@ -55,13 +56,14 @@ export default function SwipeCards({
   const allCorrect = correctCount === question.cards.length;
 
   function handleSwipe(direction: "left" | "right") {
+    setExitDir(direction);
     setShowStamp(direction);
     setTimeout(() => {
       setResults((prev) => [...prev, direction]);
       setCurrentIdx((i) => i + 1);
       setShowStamp(null);
       dragX.set(0);
-    }, 250);
+    }, 350);
   }
 
   function handleDragEnd(_: unknown, info: { offset: { x: number }; velocity: { x: number } }) {
@@ -96,84 +98,90 @@ export default function SwipeCards({
       </div>
 
       {/* Card stack */}
-      <div className="relative h-64 flex items-center justify-center">
+      <div className="relative rounded-3xl overflow-hidden" style={{ minHeight: "11rem" }}>
         {/* Background color shift */}
         <motion.div className="absolute inset-0 rounded-3xl bg-rose-500 pointer-events-none" style={{ opacity: bgLeft }} />
         <motion.div className="absolute inset-0 rounded-3xl bg-emerald-500 pointer-events-none" style={{ opacity: bgRight }} />
 
         {/* Ghost cards for stack depth */}
         {remaining > 2 && (
-          <div className="absolute w-[82%] max-w-sm h-48 bg-white/60 border border-border/30 rounded-3xl rotate-2 translate-y-3 blur-[0.5px]" />
-        )}
-        {remaining > 1 && (
-          <div className="absolute w-[88%] max-w-sm h-48 bg-white/80 border border-border/50 rounded-3xl -rotate-1 translate-y-1.5" />
-        )}
-
-        <AnimatePresence>
-          {card && (
-            <motion.div
-              key={currentIdx}
-              drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.6}
-              style={{ x: dragX, rotate: cardRotate }}
-              onDragEnd={handleDragEnd}
-              initial={{ opacity: 0, scale: 0.85, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, x: showStamp === "right" ? 400 : -400, rotate: showStamp === "right" ? 20 : -20 }}
-              transition={SPRING.snappy}
-              whileDrag={{ scale: 1.06 }}
-              className="absolute w-[92%] max-w-sm cursor-grab active:cursor-grabbing z-10"
-            >
-              <div className="bg-white rounded-3xl p-6 shadow-xl border-2 border-border relative overflow-hidden">
-                {/* Stamp overlay */}
-                <AnimatePresence>
-                  {showStamp && (
-                    <motion.div
-                      initial={{ scale: 2.5, opacity: 0, rotate: -15 }}
-                      animate={{ scale: 1, opacity: 0.85 }}
-                      transition={SPRING.bouncy}
-                      className={`absolute top-4 ${showStamp === "right" ? "right-4" : "left-4"} px-4 py-2 rounded-xl border-3 font-black text-sm uppercase tracking-wider z-20 ${
-                        showStamp === "right"
-                          ? "border-emerald-500 text-emerald-600 bg-emerald-50"
-                          : "border-rose-500 text-rose-600 bg-rose-50"
-                      }`}
-                    >
-                      {showStamp === "right" ? question.rightLabel : question.leftLabel}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <div className="flex items-start gap-4">
-                  <div className="text-4xl">{getIcon(card.label)}</div>
-                  <div className="flex-1">
-                    <h3 className="text-lg font-bold text-navy leading-snug">{card.label}</h3>
-                    {card.description && (
-                      <p className="text-sm text-text-secondary mt-1 leading-relaxed">{card.description}</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Tap buttons */}
-        {card && !showStamp && (
-          <div className="absolute -bottom-2 left-0 right-0 flex justify-center gap-6 z-20">
-            <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.85 }}
-              onClick={() => handleSwipe("left")}
-              className="w-14 h-14 rounded-full bg-white border-2 border-rose-300 flex items-center justify-center shadow-lg hover:shadow-[0_0_20px_rgba(244,63,94,0.2)]">
-              <ArrowLeft className="w-6 h-6 text-rose-500" weight="bold" />
-            </motion.button>
-            <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.85 }}
-              onClick={() => handleSwipe("right")}
-              className="w-14 h-14 rounded-full bg-white border-2 border-emerald-300 flex items-center justify-center shadow-lg hover:shadow-[0_0_20px_rgba(16,185,129,0.2)]">
-              <ArrowRight className="w-6 h-6 text-emerald-500" weight="bold" />
-            </motion.button>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-[82%] max-w-sm h-32 bg-white/60 border border-border/30 rounded-3xl rotate-2 translate-y-3 blur-[0.5px]" />
           </div>
         )}
+        {remaining > 1 && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-[88%] max-w-sm h-32 bg-white/80 border border-border/50 rounded-3xl -rotate-1 translate-y-1.5" />
+          </div>
+        )}
+
+        <div className="relative flex items-center justify-center py-5 px-4">
+          <AnimatePresence mode="wait">
+            {card && (
+              <motion.div
+                key={currentIdx}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.6}
+                style={{ x: dragX, rotate: cardRotate }}
+                onDragEnd={handleDragEnd}
+                initial={{ opacity: 0, scale: 0.88, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, x: exitDir === "right" ? 320 : -320, rotate: exitDir === "right" ? 18 : -18, transition: { duration: 0.25, ease: "easeIn" } }}
+                transition={SPRING.snappy}
+                whileDrag={{ scale: 1.04 }}
+                className="w-full max-w-sm cursor-grab active:cursor-grabbing"
+              >
+                <div className="bg-white rounded-3xl p-6 shadow-xl border-2 border-border relative overflow-hidden">
+                  {/* Stamp overlay */}
+                  <AnimatePresence>
+                    {showStamp && (
+                      <motion.div
+                        initial={{ scale: 2.5, opacity: 0, rotate: -15 }}
+                        animate={{ scale: 1, opacity: 0.85 }}
+                        transition={SPRING.bouncy}
+                        className={`absolute top-4 ${showStamp === "right" ? "right-4" : "left-4"} px-4 py-2 rounded-xl font-black text-sm uppercase tracking-wider z-20 ${
+                          showStamp === "right"
+                            ? "border-2 border-emerald-500 text-emerald-600 bg-emerald-50"
+                            : "border-2 border-rose-500 text-rose-600 bg-rose-50"
+                        }`}
+                      >
+                        {showStamp === "right" ? question.rightLabel : question.leftLabel}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <div className="flex items-start gap-4">
+                    <div className="text-4xl">{getIcon(card.label)}</div>
+                    <div className="flex-1">
+                      <h3 className="text-lg font-bold text-navy leading-snug">{card.label}</h3>
+                      {card.description && (
+                        <p className="text-sm text-text-secondary mt-1 leading-relaxed">{card.description}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
+
+      {/* Tap buttons - outside the card stack so they don't get clipped */}
+      {card && !showStamp && (
+        <div className="flex justify-center gap-6">
+          <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.85 }}
+            onClick={() => handleSwipe("left")}
+            className="focus:outline-none w-14 h-14 rounded-full bg-white border-2 border-rose-300 flex items-center justify-center shadow-lg hover:shadow-[0_0_20px_rgba(244,63,94,0.2)]">
+            <ArrowLeft className="w-6 h-6 text-rose-500" weight="bold" />
+          </motion.button>
+          <motion.button whileHover={{ scale: 1.12 }} whileTap={{ scale: 0.85 }}
+            onClick={() => handleSwipe("right")}
+            className="focus:outline-none w-14 h-14 rounded-full bg-white border-2 border-emerald-300 flex items-center justify-center shadow-lg hover:shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+            <ArrowRight className="w-6 h-6 text-emerald-500" weight="bold" />
+          </motion.button>
+        </div>
+      )}
 
       {/* Progress dots */}
       <div className="flex justify-center gap-2 pt-4">

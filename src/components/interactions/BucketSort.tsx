@@ -302,14 +302,14 @@ export default function BucketSort({
               <motion.button
                 whileTap={{ scale: 0.85 }}
                 onClick={() => placeItem(0)}
-                className="w-10 h-10 rounded-full bg-teal-100 border-2 border-teal-300 flex items-center justify-center shadow-md text-teal-700 font-bold text-sm hover:bg-teal-200"
+                className="focus:outline-none w-10 h-10 rounded-full bg-teal-100 border-2 border-teal-300 flex items-center justify-center shadow-md text-teal-700 font-bold text-sm hover:bg-teal-200"
               >
                 ←
               </motion.button>
               <motion.button
                 whileTap={{ scale: 0.85 }}
                 onClick={() => placeItem(1)}
-                className="w-10 h-10 rounded-full bg-violet-100 border-2 border-violet-300 flex items-center justify-center shadow-md text-violet-700 font-bold text-sm hover:bg-violet-200"
+                className="focus:outline-none w-10 h-10 rounded-full bg-violet-100 border-2 border-violet-300 flex items-center justify-center shadow-md text-violet-700 font-bold text-sm hover:bg-violet-200"
               >
                 →
               </motion.button>

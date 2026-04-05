@@ -54,7 +54,7 @@ export default function BalanceScale({
               whileTap={{ scale: 0.95 }}
               whileHover={{ scale: 1.04, y: -2 }}
               onClick={() => togglePlace(item.idx)}
-              className="px-3 py-2 bg-white border-2 border-border rounded-2xl text-sm font-semibold text-navy shadow-md hover:shadow-lg hover:border-primary transition-all"
+              className="focus:outline-none px-3 py-2 bg-white border-2 border-border rounded-2xl text-sm font-semibold text-navy shadow-md hover:shadow-lg hover:border-primary transition-all"
             >
               {item.label}
               <span className="ml-2 text-xs text-text-secondary">${item.value.toLocaleString()}</span>
@@ -160,7 +160,7 @@ export default function BalanceScale({
               else if (i === followUpSelected) cls = "border-primary bg-primary-light";
               return (
                 <motion.button key={i} whileTap={!submitted ? { scale: 0.98 } : undefined} onClick={() => !submitted && setFollowUpSelected(i)} disabled={submitted}
-                  className={`w-full text-left px-4 py-3.5 rounded-2xl border-2 text-sm font-semibold text-navy transition-all shadow-sm ${cls}`}
+                  className={`focus:outline-none w-full text-left px-4 py-3.5 rounded-2xl border-2 text-sm font-semibold text-navy transition-all shadow-sm ${cls}`}
                 >{opt}</motion.button>
               );
             })}

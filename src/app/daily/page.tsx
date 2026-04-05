@@ -14,6 +14,12 @@ import DragArrange from "@/components/interactions/DragArrange";
 import CardPicker from "@/components/interactions/CardPicker";
 import MatchPairs from "@/components/interactions/MatchPairs";
 import SwipeCards from "@/components/interactions/SwipeCards";
+import BalanceScale from "@/components/interactions/BalanceScale";
+import SliderExplorer from "@/components/interactions/SliderExplorer";
+import BuildStack from "@/components/interactions/BuildStack";
+import DecisionTree from "@/components/interactions/DecisionTree";
+import TapMap from "@/components/interactions/TapMap";
+import MoneyFlow from "@/components/interactions/MoneyFlow";
 
 function ChallengeRenderer({ question, onAnswer }: { question: Question; onAnswer: (correct: boolean) => void }) {
   switch (question.type) {
@@ -22,7 +28,13 @@ function ChallengeRenderer({ question, onAnswer }: { question: Question; onAnswe
     case "card-picker": return <CardPicker question={question} onAnswer={onAnswer} />;
     case "match-pairs": return <MatchPairs question={question} onAnswer={onAnswer} />;
     case "swipe-cards": return <SwipeCards question={question} onAnswer={onAnswer} />;
-    default: return <div>Challenge type not supported for daily</div>;
+    case "balance-scale": return <BalanceScale question={question} onAnswer={onAnswer} />;
+    case "slider-explorer": return <SliderExplorer question={question} onAnswer={onAnswer} />;
+    case "build-stack": return <BuildStack question={question} onAnswer={onAnswer} />;
+    case "decision-tree": return <DecisionTree question={question} onAnswer={onAnswer} />;
+    case "tap-map": return <TapMap question={question} onAnswer={onAnswer} />;
+    case "money-flow": return <MoneyFlow question={question} onAnswer={onAnswer} />;
+    default: return <div>Challenge type not supported</div>;
   }
 }
 

@@ -5,14 +5,15 @@ import { useParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Star, Trophy } from "@phosphor-icons/react";
 import { getLesson } from "@/data/modules";
-import { recordLessonResult, getProgress } from "@/lib/progress";
+import { recordLessonResult, getProgress, updateBuyerProfile, checkGraduationEligibility } from "@/lib/progress";
 import { BADGE_DEFINITIONS } from "@/lib/badges";
-import { Question, LEVELS } from "@/lib/types";
+import { Question, LEVELS, SliderExplorerQuestion } from "@/lib/types";
 import { triggerCelebration } from "@/components/ui/Celebration";
 import ProgressBar from "@/components/ui/ProgressBar";
 import XpBadge from "@/components/ui/XpBadge";
 import Button from "@/components/ui/Button";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
+import GraduationModal from "@/components/ui/GraduationModal";
 import BucketSort from "@/components/interactions/BucketSort";
 import DragArrange from "@/components/interactions/DragArrange";
 import CardPicker from "@/components/interactions/CardPicker";
@@ -28,9 +29,11 @@ import MoneyFlow from "@/components/interactions/MoneyFlow";
 function QuestionRenderer({
   question,
   onAnswer,
+  onProfile,
 }: {
   question: Question;
   onAnswer: (correct: boolean) => void;
+  onProfile?: (values: number[]) => void;
 }) {
   switch (question.type) {
     case "bucket-sort":
@@ -42,7 +45,7 @@ function QuestionRenderer({
     case "balance-scale":
       return <BalanceScale question={question} onAnswer={onAnswer} />;
     case "slider-explorer":
-      return <SliderExplorer question={question} onAnswer={onAnswer} />;
+      return <SliderExplorer question={question} onAnswer={onAnswer} onProfile={onProfile} />;
     case "match-pairs":
       return <MatchPairs question={question} onAnswer={onAnswer} />;
     case "swipe-cards":
@@ -72,6 +75,7 @@ export default function LessonPage() {
   const [xpGained, setXpGained] = useState(0);
   const [lastGain, setLastGain] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [showGraduation, setShowGraduation] = useState(false);
   const answeringRef = useRef(false);
   const [baseXp, setBaseXp] = useState(0);
 
@@ -80,6 +84,16 @@ export default function LessonPage() {
   }, []);
 
   const totalQuestions = data?.lesson.questions.length ?? 0;
+
+  // Called by SliderExplorer when user submits — captures profile data if question is tagged
+  const handleProfile = useCallback((values: number[]) => {
+    if (!data) return;
+    const q = data.lesson.questions[currentIdx] as SliderExplorerQuestion;
+    if (q.profileCapture) {
+      const { field, sliderIndex } = q.profileCapture;
+      updateBuyerProfile({ [field]: values[sliderIndex] });
+    }
+  }, [data, currentIdx]);
 
   const handleAnswer = useCallback(
     (correct: boolean) => {
@@ -106,7 +120,7 @@ export default function LessonPage() {
 
         const updated = recordLessonResult(moduleId, lessonId, score, newXp);
 
-        // Check for celebrations
+        // Celebration triggers
         if (updated.level > prevLevel) {
           setTimeout(() => triggerCelebration({
             type: "level-up",
@@ -135,12 +149,16 @@ export default function LessonPage() {
           }), 1200);
         }
 
+        // Graduation trigger — check after other celebrations
+        if (checkGraduationEligibility(updated)) {
+          setTimeout(() => setShowGraduation(true), 1800);
+        }
+
         setFinished(true);
       } else {
         setCurrentIdx(currentIdx + 1);
       }
 
-      // Reset guard after a tick to allow next question
       setTimeout(() => { answeringRef.current = false; }, 200);
     },
     [currentIdx, correctCount, xpGained, totalQuestions, data, moduleId, lessonId, finished]
@@ -156,86 +174,78 @@ export default function LessonPage() {
 
   if (finished) {
     return (
-      <main className="min-h-screen bg-background flex items-center justify-center px-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="max-w-sm w-full text-center space-y-6"
-        >
-          <div
-            className={`mx-auto w-20 h-20 rounded-3xl flex items-center justify-center ${
-              passed ? "bg-success-light" : "bg-error-light"
-            }`}
+      <>
+        <main className="min-h-screen bg-background flex items-center justify-center px-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="max-w-sm w-full text-center space-y-6"
           >
-            {passed ? (
-              <Trophy weight="fill" className="w-10 h-10 text-success" />
-            ) : (
-              <Star weight="fill" className="w-10 h-10 text-error" />
-            )}
-          </div>
+            <div
+              className={`mx-auto w-20 h-20 rounded-3xl flex items-center justify-center ${
+                passed ? "bg-success-light" : "bg-error-light"
+              }`}
+            >
+              {passed ? (
+                <Trophy weight="fill" className="w-10 h-10 text-success" />
+              ) : (
+                <Star weight="fill" className="w-10 h-10 text-error" />
+              )}
+            </div>
 
-          <div>
-            <h1 className="text-3xl font-bold text-navy">
-              {passed ? "Challenge Complete!" : "Keep Practicing!"}
-            </h1>
-            <p className="text-text-secondary mt-2">
-              {passed
-                ? "Great work — you've mastered this challenge."
-                : "You need 70% to pass. Give it another go!"}
-            </p>
-          </div>
+            <div>
+              <h1 className="text-3xl font-bold text-navy">
+                {passed ? "Challenge Complete!" : "Keep Practicing!"}
+              </h1>
+              <p className="text-text-secondary mt-2">
+                {passed
+                  ? "Great work — you've mastered this challenge."
+                  : "You need 70% to pass. Give it another go!"}
+              </p>
+            </div>
 
-          <div className="flex justify-center gap-6">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-navy tabular-nums">
-                {score}%
+            <div className="flex justify-center gap-6">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-navy tabular-nums">{score}%</div>
+                <div className="text-xs text-text-secondary font-medium">Score</div>
               </div>
-              <div className="text-xs text-text-secondary font-medium">
-                Score
+              <div className="text-center">
+                <div className="text-3xl font-bold text-gold tabular-nums">+{xpGained}</div>
+                <div className="text-xs text-text-secondary font-medium">XP Earned</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-navy tabular-nums">{correctCount}/{totalQuestions}</div>
+                <div className="text-xs text-text-secondary font-medium">Correct</div>
               </div>
             </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-gold tabular-nums">
-                +{xpGained}
-              </div>
-              <div className="text-xs text-text-secondary font-medium">
-                XP Earned
-              </div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-navy tabular-nums">
-                {correctCount}/{totalQuestions}
-              </div>
-              <div className="text-xs text-text-secondary font-medium">
-                Correct
-              </div>
-            </div>
-          </div>
 
-          <div className="space-y-3">
-            {!passed && (
+            <div className="space-y-3">
+              {!passed && (
+                <Button
+                  onClick={() => {
+                    setCurrentIdx(0);
+                    setCorrectCount(0);
+                    setXpGained(0);
+                    setFinished(false);
+                  }}
+                  className="w-full"
+                >
+                  Try Again
+                </Button>
+              )}
               <Button
-                onClick={() => {
-                  setCurrentIdx(0);
-                  setCorrectCount(0);
-                  setXpGained(0);
-                  setFinished(false);
-                }}
+                onClick={() => router.push(`/learn/${moduleId}`)}
+                variant={passed ? "primary" : "secondary"}
                 className="w-full"
               >
-                Try Again
+                {passed ? "Continue" : "Back to Module"}
               </Button>
-            )}
-            <Button
-              onClick={() => router.push(`/learn/${moduleId}`)}
-              variant={passed ? "primary" : "secondary"}
-              className="w-full"
-            >
-              {passed ? "Continue" : "Back to Module"}
-            </Button>
-          </div>
-        </motion.div>
-      </main>
+            </div>
+          </motion.div>
+        </main>
+
+        <GraduationModal open={showGraduation} onClose={() => setShowGraduation(false)} />
+      </>
     );
   }
 
@@ -246,7 +256,7 @@ export default function LessonPage() {
           <div className="flex items-center justify-between mb-2">
             <button
               onClick={() => router.push(`/learn/${moduleId}`)}
-              className="p-1 -ml-1 text-text-secondary hover:text-navy"
+              className="p-1 -ml-1 text-text-secondary hover:text-navy focus:outline-none"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -272,6 +282,7 @@ export default function LessonPage() {
                 <QuestionRenderer
                   question={lesson.questions[currentIdx]}
                   onAnswer={handleAnswer}
+                  onProfile={handleProfile}
                 />
               ) : null}
             </ErrorBoundary>

@@ -85,6 +85,11 @@ export interface SliderExplorerQuestion extends BaseQuestion {
   options: string[];
   correctOption: number;
   explanation: string;
+  /** Optional: capture a slider value into the buyer profile */
+  profileCapture?: {
+    field: "estimatedIncome" | "estimatedDeposit" | "estimatedDebts";
+    sliderIndex: number;
+  };
 }
 
 export interface MatchPairsQuestion extends BaseQuestion {
@@ -206,6 +211,22 @@ export interface Module {
   lessons: Lesson[];
 }
 
+// ── Buyer Profile (Intent Engine) ───────────────────────────
+
+export type BuyingTimeline = "researching" | "6-12 months" | "ready-now";
+export type InvestmentGoal = "first-home" | "investor" | "both";
+
+export interface BuyerProfile {
+  timeline?: BuyingTimeline;
+  goal?: InvestmentGoal;
+  estimatedIncome?: number;
+  estimatedDeposit?: number;
+  estimatedDebts?: number;
+  graduationOfferShown?: boolean;
+  graduationOfferDate?: string; // ISO date — suppress for 7 days on "Maybe Later"
+  graduationOptedIn?: boolean;
+}
+
 // ── User Progress ───────────────────────────────────────────
 
 export type AustralianState = "NSW" | "VIC" | "QLD" | "WA" | "SA" | "TAS" | "ACT" | "NT";
@@ -229,6 +250,7 @@ export interface UserProgress {
   dailyChallengeDate: string; // last completed daily challenge date
   lessons: Record<string, LessonProgress>;
   badges: string[];
+  buyerProfile: BuyerProfile;
 }
 
 // ── Badges ──────────────────────────────────────────────────

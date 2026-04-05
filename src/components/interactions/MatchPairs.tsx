@@ -254,7 +254,7 @@ export default function MatchPairs({
                   whileTap={!submitted ? { scale: 0.97 } : undefined}
                   onClick={() => isPaired ? removePair(item.id) : handleLeftClick(item.id)}
                   disabled={submitted}
-                  className={`relative w-full text-left px-4 py-3.5 rounded-2xl border-2 text-sm font-semibold text-navy transition-all ${cls}`}
+                  className={`focus:outline-none relative w-full text-left px-4 py-3.5 rounded-2xl border-2 text-sm font-semibold text-navy transition-all ${cls}`}
                 >
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{getEmoji(item.id)}</span>
@@ -294,7 +294,7 @@ export default function MatchPairs({
                   whileTap={!submitted && !isPaired ? { scale: 0.97 } : undefined}
                   onClick={() => handleRightClick(item.id)}
                   disabled={submitted || isPaired}
-                  className={`w-full text-left px-4 py-3.5 rounded-2xl border-2 text-sm font-semibold text-navy transition-all ${cls}`}
+                  className={`focus:outline-none w-full text-left px-4 py-3.5 rounded-2xl border-2 text-sm font-semibold text-navy transition-all ${cls}`}
                 >
                   <span className="leading-snug">{item.label}</span>
                 </motion.button>

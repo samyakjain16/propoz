@@ -356,6 +356,7 @@ export const modules: Module[] = [
             correctOption: 2,
             explanation:
               "LMI is required when LVR exceeds 80%. For a $600k property: 80% LVR = $480k loan, meaning you need $120k deposit (20%). Use the sliders to see — at $600k price, slide deposit to $120k and LVR hits exactly 80%.",
+            profileCapture: { field: "estimatedDeposit", sliderIndex: 1 },
           },
           {
             id: "m2-l1-q2",
@@ -567,6 +568,7 @@ export const modules: Module[] = [
             correctOption: 1,
             explanation:
               "Banks count your credit card LIMIT as a potential liability — roughly 3.8% of the limit per month. A $10k limit reduces borrowing power by ~$15-25k even if you never carry a balance. Closing unused cards before applying is one of the easiest borrowing power wins.",
+            profileCapture: { field: "estimatedIncome", sliderIndex: 0 },
           },
           {
             id: "m2-l3-q2",

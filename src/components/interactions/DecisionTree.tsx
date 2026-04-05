@@ -74,7 +74,7 @@ export default function DecisionTree({
             </motion.span>
           ))}
           {!submitted && (
-            <button onClick={resetTree} className="text-[10px] text-text-secondary hover:text-navy underline ml-1">
+            <button onClick={resetTree} className="focus:outline-none text-[10px] text-text-secondary hover:text-navy underline ml-1">
               Reset
             </button>
           )}
@@ -118,14 +118,14 @@ export default function DecisionTree({
                       <motion.button
                         whileTap={{ scale: 0.95 }}
                         onClick={() => makeChoice("yes")}
-                        className="flex-1 py-2.5 rounded-xl bg-gradient-to-b from-teal-50 to-teal-100 border-2 border-teal-300 text-teal-700 font-bold text-sm hover:shadow-md hover:border-teal-400 transition-all"
+                        className="focus:outline-none flex-1 py-2.5 rounded-xl bg-gradient-to-b from-teal-50 to-teal-100 border-2 border-teal-300 text-teal-700 font-bold text-sm hover:shadow-md hover:border-teal-400 transition-all"
                       >
                         Yes
                       </motion.button>
                       <motion.button
                         whileTap={{ scale: 0.95 }}
                         onClick={() => makeChoice("no")}
-                        className="flex-1 py-2.5 rounded-xl bg-gradient-to-b from-rose-50 to-rose-100 border-2 border-rose-300 text-rose-700 font-bold text-sm hover:shadow-md hover:border-rose-400 transition-all"
+                        className="focus:outline-none flex-1 py-2.5 rounded-xl bg-gradient-to-b from-rose-50 to-rose-100 border-2 border-rose-300 text-rose-700 font-bold text-sm hover:shadow-md hover:border-rose-400 transition-all"
                       >
                         No
                       </motion.button>
@@ -167,7 +167,7 @@ export default function DecisionTree({
                   whileTap={!submitted ? { scale: 0.98 } : undefined}
                   onClick={() => !submitted && setFollowUpSelected(i)}
                   disabled={submitted}
-                  className={`w-full text-left px-4 py-3.5 rounded-2xl border-2 text-sm font-semibold text-navy transition-all shadow-sm ${cls}`}
+                  className={`focus:outline-none w-full text-left px-4 py-3.5 rounded-2xl border-2 text-sm font-semibold text-navy transition-all shadow-sm ${cls}`}
                 >
                   {opt}
                 </motion.button>

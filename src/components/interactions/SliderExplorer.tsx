@@ -13,8 +13,8 @@ function fmt(val: number, unit: string, prefix?: string) {
 }
 
 export default function SliderExplorer({
-  question, onAnswer,
-}: { question: SliderExplorerQuestion; onAnswer: (correct: boolean) => void }) {
+  question, onAnswer, onProfile,
+}: { question: SliderExplorerQuestion; onAnswer: (correct: boolean) => void; onProfile?: (values: number[]) => void }) {
   const [values, setValues] = useState(question.sliders.map((s) => s.defaultValue));
   const [selected, setSelected] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -131,7 +131,7 @@ export default function SliderExplorer({
             else if (i === selected) cls = "border-primary bg-primary-light";
             return (
               <motion.button key={i} whileTap={!submitted ? { scale: 0.98 } : undefined} onClick={() => !submitted && setSelected(i)} disabled={submitted}
-                className={`w-full text-left px-4 py-3.5 rounded-2xl border-2 text-sm font-semibold text-navy transition-all shadow-sm ${cls}`}
+                className={`focus:outline-none w-full text-left px-4 py-3.5 rounded-2xl border-2 text-sm font-semibold text-navy transition-all shadow-sm ${cls}`}
               >{opt}</motion.button>
             );
           })}
@@ -144,7 +144,7 @@ export default function SliderExplorer({
         ><p className="leading-relaxed">{question.explanation}</p></motion.div>
       )}
 
-      <Button onClick={submitted ? () => onAnswer(isCorrect) : () => { if (selected === null) return; setSubmitted(true); }} disabled={selected === null} className="w-full">
+      <Button onClick={submitted ? () => onAnswer(isCorrect) : () => { if (selected === null) return; setSubmitted(true); onProfile?.(values); }} disabled={selected === null} className="w-full">
         {submitted ? "Continue" : "Check Answer"}
       </Button>
     </div>
