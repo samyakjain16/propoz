@@ -1,6 +1,6 @@
 "use client";
 
-import { UserProgress, AustralianState, LessonProgress, LEVELS, MAX_HEARTS, BuyerProfile, BuyingTimeline, InvestmentGoal } from "./types";
+import { UserProgress, AustralianState, LessonProgress, LEVELS, MAX_HEARTS, BuyerProfile, BuyingTimeline, InvestmentGoal, Module } from "./types";
 
 const STORAGE_KEY = "au-property-learner-progress";
 
@@ -17,6 +17,10 @@ const DEFAULT_PROGRESS: UserProgress = {
   lessons: {},
   badges: [],
   buyerProfile: {},
+  name: undefined,
+  email: undefined,
+  phone: undefined,
+  termsAccepted: false,
 };
 
 export function getProgress(): UserProgress {
@@ -34,6 +38,7 @@ export function getProgress(): UserProgress {
       dailyChallengeDate: p.dailyChallengeDate ?? "",
       longestStreak: p.longestStreak ?? p.streak ?? 0,
       buyerProfile: p.buyerProfile ?? {},
+      termsAccepted: p.termsAccepted ?? false,
     };
   } catch {
     return DEFAULT_PROGRESS;
@@ -52,7 +57,8 @@ export function hasCompletedOnboarding(): boolean {
 export function completeOnboarding(
   state: AustralianState,
   timeline: BuyingTimeline,
-  goal: InvestmentGoal
+  goal: InvestmentGoal,
+  termsAccepted: boolean
 ): UserProgress {
   const today = new Date().toISOString().split("T")[0];
   const progress: UserProgress = {
@@ -60,6 +66,7 @@ export function completeOnboarding(
     state,
     lastActiveDate: today,
     heartsLastRefill: today,
+    termsAccepted,
     buyerProfile: { timeline, goal },
   };
   saveProgress(progress);
@@ -190,6 +197,13 @@ export function updateBuyerProfile(update: Partial<BuyerProfile>): UserProgress 
   return updated;
 }
 
+export function updateUserInfo(update: { name?: string; email?: string; phone?: string }): UserProgress {
+  const progress = getProgress();
+  const updated: UserProgress = { ...progress, ...update };
+  saveProgress(updated);
+  return updated;
+}
+
 export function checkGraduationEligibility(progress: UserProgress): boolean {
   const { buyerProfile, xp } = progress;
   if (xp < 1500) return false;
@@ -216,15 +230,11 @@ export function dismissGraduationOffer(optedIn: boolean): UserProgress {
 
 // ── Module Gating ───────────────────────────────────────────
 
-export function isModuleUnlocked(moduleNumber: number, progress: UserProgress): boolean {
-  // All modules unlocked — gate is handled by mod.free check in the UI
+export function isModuleUnlocked(mod: Module, progress: UserProgress): boolean {
+  if (mod.exclusive) {
+    return !!progress.buyerProfile.graduationOptedIn;
+  }
   return true;
-  // Future: check lesson completion chain
-  const prevModuleId = `module-${moduleNumber - 1}`;
-  const prevLessons = Object.entries(progress.lessons).filter(([key]) =>
-    key.startsWith(prevModuleId + "/")
-  );
-  return prevLessons.length > 0 && prevLessons.every(([, lp]) => lp.completed);
 }
 
 export function getModuleProgress(moduleId: string, totalLessons: number, progress: UserProgress) {

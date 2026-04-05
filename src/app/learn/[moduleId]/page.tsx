@@ -31,7 +31,7 @@ export default function ModulePage() {
   if (!mod) return <div className="p-8 text-center">Module not found</div>;
   if (!progress) return null;
 
-  if (!isModuleUnlocked(mod.number, progress)) {
+  if (!isModuleUnlocked(mod, progress)) {
     router.replace("/learn");
     return null;
   }
@@ -134,7 +134,7 @@ export default function ModulePage() {
           const prevKey =
             index > 0 ? `${mod.id}/${mod.lessons[index - 1].id}` : null;
           const prevCompleted = !prevKey || progress.lessons[prevKey]?.completed;
-          const accessible = index === 0 || !!prevCompleted;
+          const accessible = true; // TODO: revert to `index === 0 || !!prevCompleted` before launch
 
           return (
             <motion.div

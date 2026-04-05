@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import AmbientOrbs from "@/components/ui/AmbientOrbs";
 import {
   House,
   Bank,
@@ -69,14 +70,15 @@ function QuickActions({ progress, router }: { progress: UserProgress; router: Re
       <motion.button
         whileTap={{ scale: 0.95 }}
         onClick={() => router.push("/daily")}
-        className={`relative rounded-2xl border-2 p-3 text-center transition-all ${
+        className={`relative rounded-2xl border-2 border-transparent p-3 text-center transition-all ${
           dailyDone
-            ? "border-border bg-muted opacity-60"
-            : "border-amber-300 bg-gradient-to-b from-amber-50 to-orange-50 shadow-sm hover:shadow-md"
+            ? "bg-muted opacity-60"
+            : "shadow-[0_3px_10px_rgba(245,158,11,0.2)] hover:shadow-[0_4px_14px_rgba(245,158,11,0.3)]"
         }`}
+        style={!dailyDone ? { background: "linear-gradient(135deg, #fef3c7, #fed7aa)" } : undefined}
       >
-        <Lightning weight="fill" className={`w-6 h-6 mx-auto mb-1 ${dailyDone ? "text-text-secondary" : "text-amber-500"}`} />
-        <div className="text-[11px] font-bold text-navy">Daily</div>
+        <Lightning weight="fill" className={`w-6 h-6 mx-auto mb-1 ${dailyDone ? "text-text-secondary" : "text-amber-600"}`} />
+        <div className={`text-[11px] font-bold ${dailyDone ? "text-navy" : "text-amber-800"}`}>Daily</div>
         {!dailyDone && (
           <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 animate-pulse" />
         )}
@@ -86,20 +88,22 @@ function QuickActions({ progress, router }: { progress: UserProgress; router: Re
       <motion.button
         whileTap={{ scale: 0.95 }}
         onClick={() => router.push("/badges")}
-        className="rounded-2xl border-2 border-border p-3 text-center bg-white hover:border-primary/30 hover:shadow-sm transition-all"
+        className="rounded-2xl border-2 border-transparent p-3 text-center shadow-[0_3px_10px_rgba(139,92,246,0.15)] transition-all hover:shadow-[0_4px_14px_rgba(139,92,246,0.25)]"
+        style={{ background: "linear-gradient(135deg, #ede9fe, #ddd6fe)" }}
       >
         <Medal weight="fill" className="w-6 h-6 mx-auto mb-1 text-violet-500" />
-        <div className="text-[11px] font-bold text-navy">{badgeCount} Badges</div>
+        <div className="text-[11px] font-bold text-violet-800">{badgeCount} Badges</div>
       </motion.button>
 
       {/* Leaderboard */}
       <motion.button
         whileTap={{ scale: 0.95 }}
         onClick={() => router.push("/leaderboard")}
-        className="rounded-2xl border-2 border-border p-3 text-center bg-white hover:border-primary/30 hover:shadow-sm transition-all"
+        className="rounded-2xl border-2 border-transparent p-3 text-center shadow-[0_3px_10px_rgba(99,102,241,0.15)] transition-all hover:shadow-[0_4px_14px_rgba(99,102,241,0.25)]"
+        style={{ background: "linear-gradient(135deg, #eef2ff, #e0e7ff)" }}
       >
-        <Crown weight="fill" className="w-6 h-6 mx-auto mb-1 text-purple-500" />
-        <div className="text-[11px] font-bold text-navy">Rankings</div>
+        <Crown weight="fill" className="w-6 h-6 mx-auto mb-1 text-indigo-500" />
+        <div className="text-[11px] font-bold text-indigo-800">Rankings</div>
       </motion.button>
     </div>
   );
@@ -158,42 +162,42 @@ function StatsSidebar({ progress, router }: { progress: UserProgress; router: Re
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-3">
-        <Card className="!p-4 text-center">
-          <Star weight="fill" className="w-6 h-6 text-gold mx-auto mb-1" />
-          <div className="text-xl font-bold text-navy tabular-nums">
+        <div className="rounded-2xl p-4 text-center shadow-[0_4px_16px_rgba(245,158,11,0.2)]" style={{ background: "linear-gradient(135deg, #fef3c7, #fde68a)" }}>
+          <Star weight="fill" className="w-6 h-6 text-amber-500 mx-auto mb-1" />
+          <div className="text-xl font-bold text-amber-900 tabular-nums">
             {progress.xp}
           </div>
-          <div className="text-[11px] font-medium text-text-secondary uppercase">
+          <div className="text-[11px] font-medium text-amber-700 uppercase">
             Total XP
           </div>
-        </Card>
-        <Card className="!p-4 text-center">
-          <Fire weight="fill" className="w-6 h-6 text-streak mx-auto mb-1" />
-          <div className="text-xl font-bold text-navy tabular-nums">
+        </div>
+        <div className="rounded-2xl p-4 text-center shadow-[0_4px_16px_rgba(249,115,22,0.2)]" style={{ background: "linear-gradient(135deg, #ffedd5, #fed7aa)" }}>
+          <Fire weight="fill" className="w-6 h-6 text-orange-500 mx-auto mb-1" />
+          <div className="text-xl font-bold text-orange-900 tabular-nums">
             {progress.streak}
           </div>
-          <div className="text-[11px] font-medium text-text-secondary uppercase">
+          <div className="text-[11px] font-medium text-orange-700 uppercase">
             Day Streak
           </div>
-        </Card>
-        <Card className="!p-4 text-center">
-          <Trophy weight="fill" className="w-6 h-6 text-primary mx-auto mb-1" />
-          <div className="text-xl font-bold text-navy tabular-nums">
+        </div>
+        <div className="rounded-2xl p-4 text-center shadow-[0_4px_16px_rgba(13,148,136,0.15)]" style={{ background: "linear-gradient(135deg, #ccfbf1, #99f6e4)" }}>
+          <Trophy weight="fill" className="w-6 h-6 text-teal-600 mx-auto mb-1" />
+          <div className="text-xl font-bold text-teal-900 tabular-nums">
             {completedLessons}
           </div>
-          <div className="text-[11px] font-medium text-text-secondary uppercase">
+          <div className="text-[11px] font-medium text-teal-700 uppercase">
             Lessons Done
           </div>
-        </Card>
-        <Card className="!p-4 text-center">
-          <Target weight="fill" className="w-6 h-6 text-error mx-auto mb-1" />
-          <div className="text-xl font-bold text-navy tabular-nums">
+        </div>
+        <div className="rounded-2xl p-4 text-center shadow-[0_4px_16px_rgba(139,92,246,0.15)]" style={{ background: "linear-gradient(135deg, #ede9fe, #ddd6fe)" }}>
+          <Target weight="fill" className="w-6 h-6 text-violet-500 mx-auto mb-1" />
+          <div className="text-xl font-bold text-violet-900 tabular-nums">
             {totalLessons - completedLessons}
           </div>
-          <div className="text-[11px] font-medium text-text-secondary uppercase">
+          <div className="text-[11px] font-medium text-violet-700 uppercase">
             Remaining
           </div>
-        </Card>
+        </div>
       </div>
     </div>
   );
@@ -218,7 +222,7 @@ export default function LearnPage() {
   return (
     <main className="min-h-screen bg-background pb-24">
       {/* Header */}
-      <div className="bg-surface border-b border-border px-4 py-4">
+      <div className="px-4 py-4 border-b border-white/30" style={{ background: "linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 50%, #eef2ff 100%)" }}>
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary-light flex items-center justify-center">
@@ -254,8 +258,9 @@ export default function LearnPage() {
       </div>
 
       {/* Content */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <div className="flex gap-8">
+      <div className="max-w-6xl mx-auto px-4 py-8 relative">
+        <AmbientOrbs />
+        <div className="flex gap-8 relative z-10">
           {/* Main — Module List */}
           <div className="flex-1 min-w-0">
             {/* Mobile quick actions */}
@@ -270,7 +275,7 @@ export default function LearnPage() {
             <div className="space-y-4">
               {modules.map((mod, index) => {
                 const Icon = iconMap[mod.icon] || House;
-                const unlocked = isModuleUnlocked(mod.number, progress);
+                const unlocked = isModuleUnlocked(mod, progress);
                 const modProgress = getModuleProgress(
                   mod.id,
                   mod.lessons.length,
@@ -356,6 +361,7 @@ export default function LearnPage() {
                           <ProgressBar
                             current={modProgress.completedLessons}
                             total={modProgress.totalLessons}
+                            gradient={mod.gradient}
                             className="mt-3"
                           />
                         )}
