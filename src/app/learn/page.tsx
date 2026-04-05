@@ -28,6 +28,7 @@ import {
   Vault,
   TreeStructure,
   UserCircle,
+  Handshake,
 } from "@phosphor-icons/react";
 import { modules } from "@/data/modules";
 import { BADGE_DEFINITIONS } from "@/lib/badges";
@@ -58,6 +59,7 @@ const iconMap: Record<string, React.ElementType> = {
   CurrencyDollar,
   Vault,
   TreeStructure,
+  Handshake,
 };
 
 function QuickActions({ progress, router }: { progress: UserProgress; router: ReturnType<typeof useRouter> }) {
@@ -322,7 +324,11 @@ export default function LearnPage() {
                           <span className="text-[10px] font-bold bg-black/40 text-white px-2.5 py-1 rounded-full uppercase backdrop-blur-sm">
                             Module {mod.number}
                           </span>
-                          {mod.free ? (
+                          {mod.exclusive ? (
+                            <span className="text-[10px] font-bold bg-gradient-to-r from-amber-500 to-yellow-400 text-white px-2.5 py-1 rounded-full uppercase">
+                              Exclusive
+                            </span>
+                          ) : mod.free ? (
                             <span className="text-[10px] font-bold bg-primary/90 text-white px-2.5 py-1 rounded-full uppercase">
                               Free
                             </span>
