@@ -26,6 +26,7 @@ import {
   CurrencyDollar,
   Vault,
   TreeStructure,
+  UserCircle,
 } from "@phosphor-icons/react";
 import { modules } from "@/data/modules";
 import { BADGE_DEFINITIONS } from "@/lib/badges";
@@ -241,6 +242,13 @@ export default function LearnPage() {
               </div>
             )}
             <XpBadge xp={progress.xp} />
+            <button
+              onClick={() => router.push("/profile")}
+              className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center text-text-secondary hover:text-navy hover:bg-border transition-colors focus:outline-none"
+              aria-label="View profile"
+            >
+              <UserCircle className="w-5 h-5" />
+            </button>
           </div>
         </div>
       </div>
