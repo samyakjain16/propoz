@@ -14,8 +14,14 @@ import {
   Target,
   CurrencyDollar,
   Wallet,
+  Receipt,
+  PencilSimple,
+  User,
+  EnvelopeSimple,
+  Phone,
+  FloppyDisk,
 } from "@phosphor-icons/react";
-import { getProgress } from "@/lib/progress";
+import { getProgress, updateBuyerProfile, updateUserInfo } from "@/lib/progress";
 import { BADGE_DEFINITIONS } from "@/lib/badges";
 import { UserProgress, LEVELS, BuyingTimeline, InvestmentGoal } from "@/lib/types";
 import { modules } from "@/data/modules";
@@ -81,12 +87,31 @@ function useCountUp(target: number, duration = 900): number {
 export default function ProfilePage() {
   const router = useRouter();
   const [progress, setProgress] = useState<UserProgress | null>(null);
+  const [showTimelineEdit, setShowTimelineEdit] = useState(false);
+  const [showContactEdit, setShowContactEdit] = useState(false);
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
 
   useEffect(() => {
-    setProgress(getProgress());
+    const p = getProgress();
+    setProgress(p);
+    setContactName(p.name ?? "");
+    setContactEmail(p.email ?? "");
+    setContactPhone(p.phone ?? "");
   }, []);
 
   const displayXp = useCountUp(progress?.xp ?? 0);
+
+  function saveContact() {
+    const updated = updateUserInfo({
+      name: contactName.trim() || undefined,
+      email: contactEmail.trim() || undefined,
+      phone: contactPhone.trim() || undefined,
+    });
+    setProgress(updated);
+    setShowContactEdit(false);
+  }
 
   if (!progress) return null;
 
@@ -258,9 +283,49 @@ export default function ProfilePage() {
                   <span>6–12 months</span>
                   <span>Ready now</span>
                 </div>
-                <div className="mt-2 text-xs font-bold text-navy">
-                  {TIMELINE_LABELS[buyerProfile.timeline]}
+                <div className="mt-2 flex items-center justify-between">
+                  <span className="text-xs font-bold text-navy">
+                    {TIMELINE_LABELS[buyerProfile.timeline]}
+                  </span>
+                  <button
+                    onClick={() => setShowTimelineEdit((v) => !v)}
+                    className="flex items-center gap-1 text-[11px] font-bold text-primary hover:text-primary-dark transition-colors focus:outline-none"
+                  >
+                    <PencilSimple className="w-3 h-3" weight="bold" />
+                    Update
+                  </button>
                 </div>
+
+                {/* Inline timeline picker */}
+                {showTimelineEdit && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="mt-3 space-y-2 overflow-hidden"
+                  >
+                    {(["researching", "6-12 months", "ready-now"] as BuyingTimeline[]).map((t) => (
+                      <button
+                        key={t}
+                        onClick={() => {
+                          const updated = updateBuyerProfile({ timeline: t });
+                          setProgress(updated);
+                          setShowTimelineEdit(false);
+                        }}
+                        className={`focus:outline-none w-full flex items-center justify-between px-4 py-2.5 rounded-xl border-2 text-xs font-bold transition-all ${
+                          buyerProfile.timeline === t
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border bg-surface text-navy hover:border-primary/40"
+                        }`}
+                      >
+                        <span>{TIMELINE_LABELS[t]}</span>
+                        {buyerProfile.timeline === t && (
+                          <CheckCircle className="w-4 h-4 text-primary" weight="fill" />
+                        )}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
               </div>
             )}
 
@@ -283,6 +348,12 @@ export default function ProfilePage() {
                   <span className="text-xs font-bold text-navy">${buyerProfile.estimatedDeposit.toLocaleString()} deposit</span>
                 </div>
               )}
+              {buyerProfile.estimatedDebts && (
+                <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-full px-3 py-1.5">
+                  <Receipt className="w-3.5 h-3.5 text-rose-500" />
+                  <span className="text-xs font-bold text-navy">${buyerProfile.estimatedDebts.toLocaleString()}/yr expenses</span>
+                </div>
+              )}
             </div>
 
             {buyerProfile.graduationOptedIn && (
@@ -292,6 +363,76 @@ export default function ProfilePage() {
             )}
           </motion.div>
         )}
+
+        {/* Contact Details */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.31 }}
+          className="bg-surface rounded-2xl border border-border shadow-[0_2px_8px_rgba(0,0,0,0.07)] p-5"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="text-[11px] font-bold text-text-secondary uppercase tracking-widest">
+              Contact Details
+            </div>
+            <button
+              onClick={() => setShowContactEdit((v) => !v)}
+              className="flex items-center gap-1 text-[11px] font-bold text-primary hover:text-primary-dark transition-colors focus:outline-none"
+            >
+              <PencilSimple className="w-3 h-3" weight="bold" />
+              {showContactEdit ? "Cancel" : "Edit"}
+            </button>
+          </div>
+
+          {!showContactEdit ? (
+            <div className="space-y-2">
+              {[
+                { icon: User, label: progress.name || "Name not set", muted: !progress.name },
+                { icon: EnvelopeSimple, label: progress.email || "Email not set", muted: !progress.email },
+                { icon: Phone, label: progress.phone || "Phone not set", muted: !progress.phone },
+              ].map(({ icon: Icon, label, muted }) => (
+                <div key={label} className="flex items-center gap-2.5 text-sm">
+                  <Icon className={`w-4 h-4 shrink-0 ${muted ? "text-text-secondary/40" : "text-primary"}`} />
+                  <span className={muted ? "text-text-secondary/50 italic" : "text-navy font-medium"}>
+                    {label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              className="space-y-3 overflow-hidden"
+            >
+              {(
+                [
+                  { icon: User, placeholder: "Full name", value: contactName, onChange: setContactName, type: "text" },
+                  { icon: EnvelopeSimple, placeholder: "Email address", value: contactEmail, onChange: setContactEmail, type: "email" },
+                  { icon: Phone, placeholder: "Phone number", value: contactPhone, onChange: setContactPhone, type: "tel" },
+                ] as { icon: React.ElementType; placeholder: string; value: string; onChange: (v: string) => void; type: string }[]
+              ).map(({ icon: Icon, placeholder, value, onChange, type }) => (
+                <div key={placeholder} className="flex items-center gap-2.5 border border-border rounded-xl px-3 py-2.5 focus-within:border-primary transition-colors">
+                  <Icon className="w-4 h-4 text-text-secondary shrink-0" />
+                  <input
+                    type={type}
+                    placeholder={placeholder}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    className="flex-1 text-sm text-navy placeholder:text-text-secondary/50 bg-transparent focus:outline-none"
+                  />
+                </div>
+              ))}
+              <button
+                onClick={saveContact}
+                className="w-full flex items-center justify-center gap-2 bg-primary text-white text-sm font-bold py-3 rounded-xl hover:bg-primary-dark transition-colors focus:outline-none"
+              >
+                <FloppyDisk className="w-4 h-4" weight="bold" />
+                Save Details
+              </button>
+            </motion.div>
+          )}
+        </motion.div>
 
         {/* Module Progress */}
         <motion.div
