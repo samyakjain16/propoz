@@ -11,7 +11,10 @@ export type QuestionType =
   | "build-stack"
   | "decision-tree"
   | "tap-map"
-  | "money-flow";
+  | "money-flow"
+  | "cost-xray"
+  | "leverage-compare"
+  | "equity-squeeze";
 
 export interface BaseQuestion {
   id: string;
@@ -177,6 +180,80 @@ export interface MoneyFlowQuestion extends BaseQuestion {
   explanation: string;
 }
 
+// ── Cost X-Ray (reveal hidden buying costs) ─────────────
+
+export interface CostXrayQuestion extends BaseQuestion {
+  type: "cost-xray";
+  scenario: string;
+  instruction: string;
+  properties: {
+    title: string;
+    icon?: string;
+    listingPrice: number;
+    costLayers: {
+      label: string;
+      amount: number;
+      color: string; // "rose" | "emerald" | "slate" | "amber" | "sky"
+      highlight?: boolean;
+      note?: string;
+    }[];
+    trueCost: number;
+  }[];
+  correctIndex: number;
+  followUpQuestion: string;
+  followUpOptions: string[];
+  correctFollowUp: number;
+  explanation: string;
+}
+
+// ── Leverage Compare (split-screen live calculator) ────────
+
+export interface LeverageCompareQuestion extends BaseQuestion {
+  type: "leverage-compare";
+  scenario: string;
+  unleveraged: {
+    label: string;
+    cashInvested: number;
+    propertyValue: number;
+  };
+  leveraged: {
+    label: string;
+    cashInvested: number;
+    propertyValue: number;
+    leverageRatio: number;
+  };
+  slider: {
+    label: string;
+    min: number;
+    max: number;
+    step: number;
+    defaultValue: number;
+    unit: string;
+  };
+  question: string;
+  options: string[];
+  correctOption: number;
+  explanation: string;
+}
+
+// ── Equity Squeeze (draggable tank visualizer) ──────────────
+
+export interface EquitySqueezeQuestion extends BaseQuestion {
+  type: "equity-squeeze";
+  scenario: string;
+  propertyValue: number;
+  depositPercent: number;
+  crashRange: { min: number; max: number };
+  keyEvent?: {
+    dropPercent: number;
+    label: string;
+  };
+  question: string;
+  options: string[];
+  correctOption: number;
+  explanation: string;
+}
+
 export type Question =
   | BucketSortQuestion
   | DragArrangeQuestion
@@ -188,7 +265,10 @@ export type Question =
   | BuildStackQuestion
   | DecisionTreeQuestion
   | TapMapQuestion
-  | MoneyFlowQuestion;
+  | MoneyFlowQuestion
+  | CostXrayQuestion
+  | LeverageCompareQuestion
+  | EquitySqueezeQuestion;
 
 // ── Module / Lesson Structure ───────────────────────────────
 
@@ -206,8 +286,10 @@ export interface Module {
   description: string;
   icon: string;
   color: string;
+  gradient: string;
   image: string;
   free: boolean;
+  exclusive?: boolean; // only accessible after broker opt-in
   lessons: Lesson[];
 }
 
@@ -251,6 +333,11 @@ export interface UserProgress {
   lessons: Record<string, LessonProgress>;
   badges: string[];
   buyerProfile: BuyerProfile;
+  // User identity — collected in profile / graduation modal
+  name?: string;
+  email?: string;
+  phone?: string;
+  termsAccepted?: boolean;
 }
 
 // ── Badges ──────────────────────────────────────────────────
