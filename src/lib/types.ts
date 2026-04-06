@@ -14,7 +14,10 @@ export type QuestionType =
   | "money-flow"
   | "cost-xray"
   | "leverage-compare"
-  | "equity-squeeze";
+  | "equity-squeeze"
+  | "story-map"
+  | "redline-reveal"
+  | "deal-scanner";
 
 export interface BaseQuestion {
   id: string;
@@ -254,6 +257,59 @@ export interface EquitySqueezeQuestion extends BaseQuestion {
   explanation: string;
 }
 
+// ── Story Map (sequential node reveal explainer) ──────────
+export interface StoryMapQuestion extends BaseQuestion {
+  type: "story-map";
+  title: string;
+  nodes: {
+    id: string;
+    label: string;
+    sublabel?: string;
+    icon?: string;       // Phosphor icon name — fallback when image absent
+    image?: string;      // public/ path e.g. "/elements/commercial_building.png"
+    variant?: "normal" | "hidden" | "warning";
+  }[];
+  hiddenConnectorAfter: number; // 0-indexed: connector after this node index turns red+dashed
+}
+
+// ── Redline Reveal (document clause reveal + MCQ) ─────────
+export interface RedlineRevealQuestion extends BaseQuestion {
+  type: "redline-reveal";
+  title: string;
+  clauses: {
+    id: string;
+    leaseText: string;
+    deedText: string;
+    deedType: "override" | "unchanged";
+  }[];
+  incomeLine: {
+    label: string;
+    leaseValue: number;
+    realValue: number;
+    unit: string;
+  };
+  followUpQuestion: string;
+  followUpOptions: string[];
+  correctFollowUp: number;
+  explanation: string;
+}
+
+// ── Deal Scanner (scan beam reveals hidden risk) ──────────
+export interface DealScannerQuestion extends BaseQuestion {
+  type: "deal-scanner";
+  instruction: string;
+  deals: {
+    id: string;
+    name: string;
+    location: string;
+    leaseHeadline: string;
+    hiddenRisk?: string;   // undefined = clean deal
+    isRisk: boolean;
+  }[];
+  passMark: number;
+  explanation: string;
+}
+
 export type Question =
   | BucketSortQuestion
   | DragArrangeQuestion
@@ -268,7 +324,10 @@ export type Question =
   | MoneyFlowQuestion
   | CostXrayQuestion
   | LeverageCompareQuestion
-  | EquitySqueezeQuestion;
+  | EquitySqueezeQuestion
+  | StoryMapQuestion
+  | RedlineRevealQuestion
+  | DealScannerQuestion;
 
 // ── Module / Lesson Structure ───────────────────────────────
 
