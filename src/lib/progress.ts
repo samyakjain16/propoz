@@ -231,9 +231,10 @@ export function dismissGraduationOffer(optedIn: boolean): UserProgress {
 // ── Module Gating ───────────────────────────────────────────
 
 export function isModuleUnlocked(mod: Module, progress: UserProgress): boolean {
-  if (mod.exclusive) {
-    return !!progress.buyerProfile.graduationOptedIn;
-  }
+  // TODO: re-enable exclusive gating before prod
+  // if (mod.exclusive) {
+  //   return !!progress.buyerProfile.graduationOptedIn;
+  // }
   return true;
 }
 

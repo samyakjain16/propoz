@@ -87,18 +87,86 @@ export default function DailyChallengePage() {
     );
   }
 
+  const dateLabel = new Date().toLocaleDateString("en-AU", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+  });
+
   return (
     <main className="min-h-screen bg-background">
-      <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-4">
-        <div className="max-w-2xl mx-auto flex items-center justify-between">
-          <button onClick={() => router.push("/learn")} className="text-white/80 hover:text-white">
+      {/* ── Aurora Header ─────────────────────────────────── */}
+      <div className="relative overflow-hidden bg-[#0C0F1A] px-4 pt-5 pb-10">
+        {/* Animated gradient orbs */}
+        <motion.div
+          animate={{ scale: [1, 1.18, 1], opacity: [0.7, 1, 0.7] }}
+          transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -top-12 -left-12 w-72 h-72 rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(245,158,11,0.3) 0%, transparent 70%)", filter: "blur(36px)" }}
+        />
+        <motion.div
+          animate={{ scale: [1, 1.22, 1], opacity: [0.5, 0.85, 0.5] }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+          className="absolute -top-6 right-0 w-56 h-56 rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(249,115,22,0.25) 0%, transparent 70%)", filter: "blur(36px)" }}
+        />
+        <motion.div
+          animate={{ scale: [1, 1.12, 1], opacity: [0.4, 0.7, 0.4] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 3 }}
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-64 h-32 rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(234,179,8,0.2) 0%, transparent 70%)", filter: "blur(32px)" }}
+        />
+
+        {/* SVG lightning decorations */}
+        <svg
+          className="absolute inset-0 w-full h-full pointer-events-none"
+          style={{ opacity: 0.08 }}
+          preserveAspectRatio="xMidYMid slice"
+        >
+          {/* Lightning bolt paths — scattered */}
+          <path d="M 60 10 L 46 38 L 56 38 L 40 70 L 54 70 L 36 105" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" transform="rotate(-8, 50, 55)" />
+          <path d="M 0 5 L -9 21 L -3 21 L -13 42" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" fill="none" transform="translate(310,15) rotate(12)" />
+          <path d="M 0 0 L -6 16 L -1 16 L -9 34" stroke="#F97316" strokeWidth="2" strokeLinecap="round" fill="none" transform="translate(180,8) scale(0.8)" />
+          <path d="M 0 0 L -7 19 L -2 19 L -10 40" stroke="#FBBF24" strokeWidth="1.5" strokeLinecap="round" fill="none" transform="translate(95,55) rotate(-15) scale(0.7)" opacity="0.6" />
+        </svg>
+
+        {/* Nav row */}
+        <div className="relative z-10 max-w-2xl mx-auto flex items-center justify-between mb-6">
+          <button
+            onClick={() => router.push("/learn")}
+            className="text-white/50 hover:text-white/90 transition-colors focus:outline-none"
+          >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <div className="flex items-center gap-2 text-white font-bold">
-            <Lightning weight="fill" className="w-5 h-5" />
-            Daily Challenge
+          <div className="text-white/40 text-xs font-bold tracking-widest uppercase">
+            {dateLabel}
           </div>
-          <div className="text-white/80 text-sm font-bold">+{challenge.xp} XP</div>
+          <div className="text-amber-400 text-sm font-black">+{challenge.xp} XP</div>
+        </div>
+
+        {/* Title */}
+        <div className="relative z-10 max-w-2xl mx-auto text-center">
+          <motion.div
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 200, damping: 16 }}
+            className="text-5xl mb-3"
+          >
+            ⚡
+          </motion.div>
+          <h1 className="text-2xl font-black text-white tracking-tight">Daily Challenge</h1>
+          <p className="text-white/40 text-sm mt-1.5">
+            Keep your streak alive — one challenge per day
+          </p>
+        </div>
+
+        {/* Shimmer line at bottom */}
+        <div className="absolute bottom-0 inset-x-0 h-px">
+          <motion.div
+            className="h-full bg-gradient-to-r from-transparent via-amber-400/60 to-transparent"
+            animate={{ x: ["-100%", "100%"] }}
+            transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", repeatDelay: 1.5 }}
+          />
         </div>
       </div>
 

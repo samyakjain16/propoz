@@ -257,7 +257,7 @@ export interface EquitySqueezeQuestion extends BaseQuestion {
   explanation: string;
 }
 
-// ── Story Map (sequential node reveal explainer) ──────────
+// ── Story Map (spatial journey map with branching) ──────────
 export interface StoryMapQuestion extends BaseQuestion {
   type: "story-map";
   title: string;
@@ -268,8 +268,18 @@ export interface StoryMapQuestion extends BaseQuestion {
     icon?: string;       // Phosphor icon name — fallback when image absent
     image?: string;      // public/ path e.g. "/elements/commercial_building.png"
     variant?: "normal" | "hidden" | "warning";
+    position: { x: number; y: number }; // % of container width/height (0-100)
+    number?: number;     // step badge number
   }[];
-  hiddenConnectorAfter: number; // 0-indexed: connector after this node index turns red+dashed
+  connections: {
+    from: string;        // node id
+    to: string;          // node id
+    style?: "normal" | "hidden"; // hidden = dashed rose-500
+  }[];
+  // One narrative sentence per wave step (step 0 = initial, step 1 = first tap, etc.)
+  stepNarratives?: string[];
+  // Educational takeaway shown as a callout after all nodes are revealed
+  conceptSummary?: string;
 }
 
 // ── Redline Reveal (document clause reveal + MCQ) ─────────

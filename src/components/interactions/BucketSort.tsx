@@ -3,34 +3,31 @@
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence, useMotionValue } from "framer-motion";
 import { BucketSortQuestion } from "@/lib/types";
+import { ParticleBurst, SPRING } from "@/components/ui/Particles";
 import Button from "@/components/ui/Button";
 
-const ISLAND_STYLES = [
+const BIN_THEMES = [
   {
-    text: "text-teal-800",
-    pillBg: "bg-teal-100/90",
-    pillBorder: "border-teal-300",
-    itemBg: "bg-white/90 border-teal-200/60",
-    glow: "bg-teal-300",
-    particle: "bg-teal-400",
-    ground: "fill-emerald-400",
-    groundDark: "fill-emerald-500",
-    sand: "fill-amber-200",
-    tree: "bg-emerald-600",
-    treeTrunk: "bg-amber-700",
+    label: "text-teal-700",
+    labelBg: "bg-teal-100",
+    labelBorder: "border-teal-200",
+    bin: "bg-teal-50/60 border-teal-200/80",
+    binGlow: "shadow-teal-200/50",
+    item: "bg-white border-teal-200/60 text-navy",
+    dot: "bg-teal-400",
+    particle: ["#0D9488", "#14B8A6", "#5EEAD4"],
+    arrow: "bg-teal-100 border-teal-300 text-teal-700",
   },
   {
-    text: "text-violet-800",
-    pillBg: "bg-violet-100/90",
-    pillBorder: "border-violet-300",
-    itemBg: "bg-white/90 border-violet-200/60",
-    glow: "bg-violet-300",
-    particle: "bg-violet-400",
-    ground: "fill-purple-300",
-    groundDark: "fill-violet-400",
-    sand: "fill-amber-200",
-    tree: "bg-violet-500",
-    treeTrunk: "bg-amber-700",
+    label: "text-violet-700",
+    labelBg: "bg-violet-100",
+    labelBorder: "border-violet-200",
+    bin: "bg-violet-50/60 border-violet-200/80",
+    binGlow: "shadow-violet-200/50",
+    item: "bg-white border-violet-200/60 text-navy",
+    dot: "bg-violet-400",
+    particle: ["#7C3AED", "#8B5CF6", "#A78BFA"],
+    arrow: "bg-violet-100 border-violet-300 text-violet-700",
   },
 ];
 
@@ -46,6 +43,7 @@ export default function BucketSort({
   );
   const [submitted, setSubmitted] = useState(false);
   const [showBurst, setShowBurst] = useState<number | null>(null);
+  const [lastDropped, setLastDropped] = useState<{ bucket: number; key: number } | null>(null);
   const dragX = useMotionValue(0);
 
   const unplacedIndices = question.items
@@ -70,6 +68,7 @@ export default function BucketSort({
         return next;
       });
       setShowBurst(bucketIdx);
+      setLastDropped({ bucket: bucketIdx, key: Date.now() });
       setTimeout(() => setShowBurst(null), 700);
       dragX.set(0);
     },
@@ -107,8 +106,8 @@ export default function BucketSort({
                     ? "bg-emerald-400"
                     : "bg-rose-400"
                   : placements[i] === 0
-                  ? "bg-teal-400"
-                  : "bg-violet-400"
+                  ? BIN_THEMES[0].dot
+                  : BIN_THEMES[1].dot
                 : i === currentItem
                 ? "bg-navy/40"
                 : "bg-navy/10"
@@ -118,150 +117,30 @@ export default function BucketSort({
       </div>
 
       {/* Scene */}
-      <div className="relative rounded-3xl overflow-hidden" style={{ height: 400 }}>
-        {/* Sky */}
-        <div className="absolute inset-0 bg-gradient-to-b from-sky-200 via-sky-100 to-blue-200" />
+      <div
+        className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-white via-stone-50 to-stone-100"
+        style={{ height: 420 }}
+      >
+        {/* Subtle background pattern — radial glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,1)_0%,transparent_70%)]" />
 
-        {/* Clouds */}
-        <motion.div
-          animate={{ x: [0, 20, 0] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-          className="absolute top-6 left-[10%] w-20 h-6 bg-white/60 rounded-full blur-sm"
-        />
-        <motion.div
-          animate={{ x: [0, -15, 0] }}
-          transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-          className="absolute top-14 right-[15%] w-14 h-4 bg-white/40 rounded-full blur-sm"
-        />
+        {/* ─── Top: Card + Tap Buttons ─── */}
+        {currentItem !== null && !submitted && (
+          <div className="absolute top-5 left-0 right-0 z-20 flex items-center justify-center gap-3 px-4">
+            {/* Left tap button */}
+            <motion.button
+              whileTap={{ scale: 0.85 }}
+              onClick={() => placeItem(0)}
+              className={`focus:outline-none shrink-0 w-12 h-12 rounded-full border-2 flex flex-col items-center justify-center shadow-md backdrop-blur-sm ${BIN_THEMES[0].arrow}`}
+            >
+              <span className="text-lg font-bold leading-none">←</span>
+              <span className="text-[7px] font-bold leading-none mt-0.5 opacity-70 max-w-[40px] truncate">
+                {question.buckets[0].split(" ")[0]}
+              </span>
+            </motion.button>
 
-        {/* Water */}
-        <div className="absolute bottom-0 left-0 right-0 h-[42%]">
-          <div className="absolute inset-0 bg-gradient-to-b from-blue-300/80 to-blue-500/90" />
-          <svg className="absolute top-0 left-0 w-full h-6" viewBox="0 0 400 12" preserveAspectRatio="none">
-            <path
-              d="M0,6 C50,3 100,9 150,6 C200,3 250,9 300,6 C350,3 400,9 400,6 L400,12 L0,12 Z"
-              fill="rgba(147,197,253,0.5)"
-            />
-          </svg>
-        </div>
-
-        {/* Left Island */}
-        <div className="absolute bottom-[28%] left-0 w-[44%]">
-          <svg viewBox="0 0 200 50" className="w-full" preserveAspectRatio="none">
-            <ellipse cx="100" cy="35" rx="90" ry="15" className={ISLAND_STYLES[0].sand} />
-            <ellipse cx="100" cy="33" rx="85" ry="12" className={ISLAND_STYLES[0].groundDark} />
-            <ellipse cx="100" cy="31" rx="80" ry="9" className={ISLAND_STYLES[0].ground} />
-          </svg>
-          <div className="absolute bottom-[55%] left-[28%]">
-            <div className={`w-1.5 h-5 ${ISLAND_STYLES[0].treeTrunk} rounded-sm mx-auto`} />
-            <div className={`w-7 h-7 ${ISLAND_STYLES[0].tree} rounded-full -mt-2 mx-auto`} />
-          </div>
-          <div className="absolute bottom-[60%] left-[58%]">
-            <div className={`w-1 h-4 ${ISLAND_STYLES[0].treeTrunk} rounded-sm mx-auto`} />
-            <div className={`w-5 h-5 ${ISLAND_STYLES[0].tree} rounded-full -mt-1.5 mx-auto opacity-80`} />
-          </div>
-
-          {/* Island glow */}
-          <motion.div
-            animate={{ opacity: showBurst === 0 ? 0.5 : 0 }}
-            transition={{ duration: 0.4 }}
-            className={`absolute inset-0 ${ISLAND_STYLES[0].glow} blur-2xl rounded-full pointer-events-none`}
-          />
-        </div>
-
-        {/* Right Island */}
-        <div className="absolute bottom-[28%] right-0 w-[44%]">
-          <svg viewBox="0 0 200 50" className="w-full" preserveAspectRatio="none">
-            <ellipse cx="100" cy="35" rx="90" ry="15" className={ISLAND_STYLES[1].sand} />
-            <ellipse cx="100" cy="33" rx="85" ry="12" className={ISLAND_STYLES[1].groundDark} />
-            <ellipse cx="100" cy="31" rx="80" ry="9" className={ISLAND_STYLES[1].ground} />
-          </svg>
-          <div className="absolute bottom-[55%] right-[28%]">
-            <div className={`w-1.5 h-5 ${ISLAND_STYLES[1].treeTrunk} rounded-sm mx-auto`} />
-            <div className={`w-7 h-7 ${ISLAND_STYLES[1].tree} rounded-full -mt-2 mx-auto`} />
-          </div>
-          <div className="absolute bottom-[60%] right-[55%]">
-            <div className={`w-1 h-4 ${ISLAND_STYLES[1].treeTrunk} rounded-sm mx-auto`} />
-            <div className={`w-5 h-5 ${ISLAND_STYLES[1].tree} rounded-full -mt-1.5 mx-auto opacity-80`} />
-          </div>
-
-          <motion.div
-            animate={{ opacity: showBurst === 1 ? 0.5 : 0 }}
-            transition={{ duration: 0.4 }}
-            className={`absolute inset-0 ${ISLAND_STYLES[1].glow} blur-2xl rounded-full pointer-events-none`}
-          />
-        </div>
-
-        {/* Bucket labels above islands */}
-        <div className="absolute bottom-[52%] left-[3%] w-[38%] text-center z-10">
-          <div className={`inline-block px-3 py-1 rounded-full ${ISLAND_STYLES[0].pillBg} border ${ISLAND_STYLES[0].pillBorder} shadow-lg`}>
-            <span className={`text-[10px] font-extrabold uppercase tracking-widest ${ISLAND_STYLES[0].text}`}>
-              {question.buckets[0]}
-            </span>
-          </div>
-        </div>
-        <div className="absolute bottom-[52%] right-[3%] w-[38%] text-center z-10">
-          <div className={`inline-block px-3 py-1 rounded-full ${ISLAND_STYLES[1].pillBg} border ${ISLAND_STYLES[1].pillBorder} shadow-lg`}>
-            <span className={`text-[10px] font-extrabold uppercase tracking-widest ${ISLAND_STYLES[1].text}`}>
-              {question.buckets[1]}
-            </span>
-          </div>
-        </div>
-
-        {/* Placed items on islands */}
-        <div className="absolute bottom-[30%] left-[2%] w-[40%] z-10 space-y-1 px-1">
-          <AnimatePresence>
-            {bucketItems(0).map((item) => {
-              const ok = submitted && placements[item.idx] === question.items[item.idx].correctBucket;
-              const bad = submitted && !ok;
-              return (
-                <motion.div
-                  key={item.idx}
-                  initial={{ opacity: 0, scale: 0.3, y: -30 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  className={`px-2 py-1 rounded-lg border text-[10px] font-semibold shadow-sm ${
-                    ok ? "bg-emerald-100 border-emerald-300 text-emerald-800"
-                    : bad ? "bg-rose-100 border-rose-300 text-rose-800"
-                    : ISLAND_STYLES[0].itemBg + " text-navy"
-                  }`}
-                >
-                  {submitted && <span className="mr-0.5">{ok ? "✓" : "✗"}</span>}
-                  {item.label}
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </div>
-        <div className="absolute bottom-[30%] right-[2%] w-[40%] z-10 space-y-1 px-1">
-          <AnimatePresence>
-            {bucketItems(1).map((item) => {
-              const ok = submitted && placements[item.idx] === question.items[item.idx].correctBucket;
-              const bad = submitted && !ok;
-              return (
-                <motion.div
-                  key={item.idx}
-                  initial={{ opacity: 0, scale: 0.3, y: -30 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  className={`px-2 py-1 rounded-lg border text-[10px] font-semibold shadow-sm ${
-                    ok ? "bg-emerald-100 border-emerald-300 text-emerald-800"
-                    : bad ? "bg-rose-100 border-rose-300 text-rose-800"
-                    : ISLAND_STYLES[1].itemBg + " text-navy"
-                  }`}
-                >
-                  {submitted && <span className="mr-0.5">{ok ? "✓" : "✗"}</span>}
-                  {item.label}
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </div>
-
-        {/* Center card */}
-        <div className="absolute top-[6%] left-1/2 -translate-x-1/2 z-20">
-          <AnimatePresence mode="wait">
-            {currentItem !== null && !submitted && (
+            {/* Draggable card */}
+            <AnimatePresence mode="wait">
               <motion.div
                 key={currentItem}
                 drag="x"
@@ -269,82 +148,145 @@ export default function BucketSort({
                 dragElastic={0.5}
                 style={{ x: dragX }}
                 onDragEnd={handleDragEnd}
-                initial={{ opacity: 0, scale: 0.5, y: -30 }}
+                initial={{ opacity: 0, scale: 0.5, y: -20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.3 }}
-                transition={{ type: "spring", stiffness: 200, damping: 18 }}
-                whileDrag={{ scale: 1.08 }}
-                className="cursor-grab active:cursor-grabbing select-none"
+                exit={{ opacity: 0, scale: 0.3, y: 60, rotate: Math.random() > 0.5 ? 6 : -6 }}
+                transition={SPRING.snappy}
+                whileDrag={{
+                  scale: 1.06,
+                  boxShadow: "0 16px 40px rgba(0,0,0,0.15)",
+                }}
+                className="cursor-grab active:cursor-grabbing select-none flex-1 max-w-[220px]"
               >
-                <div className="bg-white rounded-2xl border-2 border-border shadow-2xl px-5 py-4 min-w-[150px] max-w-[190px] text-center">
-                  <div className="text-[9px] font-bold text-text-secondary/40 uppercase tracking-wider mb-1">
+                <div className="bg-white rounded-2xl border-2 border-border shadow-xl px-5 py-4 text-center">
+                  <div className="text-[9px] font-bold text-text-secondary/40 uppercase tracking-wider mb-1.5">
                     {placedCount + 1} / {question.items.length}
                   </div>
                   <p className="text-sm font-bold text-navy leading-snug">
                     {question.items[currentItem].label}
                   </p>
-                  <div className="flex justify-between mt-2 text-[9px] text-text-secondary/30 font-bold">
-                    <motion.span animate={{ x: [-1, -4, -1] }} transition={{ duration: 1.5, repeat: Infinity }}>
-                      ← {question.buckets[0]}
-                    </motion.span>
-                    <motion.span animate={{ x: [1, 4, 1] }} transition={{ duration: 1.5, repeat: Infinity }}>
-                      {question.buckets[1]} →
-                    </motion.span>
+                  <div className="mt-2 text-[9px] text-text-secondary/30 font-bold">
+                    drag or tap arrows
                   </div>
                 </div>
               </motion.div>
-            )}
-          </AnimatePresence>
+            </AnimatePresence>
 
-          {/* Tap buttons */}
-          {currentItem !== null && !submitted && (
-            <div className="flex justify-center gap-4 mt-3">
-              <motion.button
-                whileTap={{ scale: 0.85 }}
-                onClick={() => placeItem(0)}
-                className="focus:outline-none w-10 h-10 rounded-full bg-teal-100 border-2 border-teal-300 flex items-center justify-center shadow-md text-teal-700 font-bold text-sm hover:bg-teal-200"
-              >
-                ←
-              </motion.button>
-              <motion.button
-                whileTap={{ scale: 0.85 }}
-                onClick={() => placeItem(1)}
-                className="focus:outline-none w-10 h-10 rounded-full bg-violet-100 border-2 border-violet-300 flex items-center justify-center shadow-md text-violet-700 font-bold text-sm hover:bg-violet-200"
-              >
-                →
-              </motion.button>
-            </div>
-          )}
-        </div>
-
-        {/* Burst particles */}
-        <AnimatePresence>
-          {showBurst !== null && (
-            <div
-              className={`absolute z-20 pointer-events-none ${
-                showBurst === 0 ? "left-[20%]" : "right-[20%]"
-              }`}
-              style={{ top: "38%" }}
+            {/* Right tap button */}
+            <motion.button
+              whileTap={{ scale: 0.85 }}
+              onClick={() => placeItem(1)}
+              className={`focus:outline-none shrink-0 w-12 h-12 rounded-full border-2 flex flex-col items-center justify-center shadow-md backdrop-blur-sm ${BIN_THEMES[1].arrow}`}
             >
-              {Array.from({ length: 10 }).map((_, i) => (
+              <span className="text-lg font-bold leading-none">→</span>
+              <span className="text-[7px] font-bold leading-none mt-0.5 opacity-70 max-w-[40px] truncate">
+                {question.buckets[1].split(" ")[0]}
+              </span>
+            </motion.button>
+          </div>
+        )}
+
+        {/* "All sorted" state when no current item and not submitted */}
+        {currentItem === null && !submitted && (
+          <div className="absolute top-8 left-0 right-0 z-20 text-center">
+            <motion.p
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-sm font-bold text-navy/60"
+            >
+              All items sorted — check your answer below
+            </motion.p>
+          </div>
+        )}
+
+        {/* ─── Divider line ─── */}
+        <div className="absolute top-[38%] left-[10%] right-[10%] h-px bg-gradient-to-r from-transparent via-border to-transparent z-10" />
+
+        {/* ─── Bottom: Two Bins ─── */}
+        <div className="absolute bottom-3 left-3 right-3 z-10 flex gap-3" style={{ top: "40%" }}>
+          {[0, 1].map((bucketIdx) => {
+            const theme = BIN_THEMES[bucketIdx];
+            const items = bucketItems(bucketIdx);
+            const isReceiving = showBurst === bucketIdx;
+
+            return (
+              <div key={bucketIdx} className="flex-1 flex flex-col min-w-0">
+                {/* Bin label */}
+                <div className="text-center mb-1.5 px-1">
+                  <span
+                    className={`inline-block px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest border ${theme.labelBg} ${theme.labelBorder} ${theme.label}`}
+                  >
+                    {question.buckets[bucketIdx]}
+                  </span>
+                </div>
+
+                {/* Bin container */}
                 <motion.div
-                  key={i}
-                  initial={{ opacity: 1, scale: 1, x: 0, y: 0 }}
                   animate={{
-                    opacity: 0,
-                    scale: 0,
-                    x: (Math.random() - 0.5) * 80,
-                    y: -15 - Math.random() * 60,
+                    boxShadow: isReceiving
+                      ? `0 0 24px 4px ${bucketIdx === 0 ? "rgba(13,148,136,0.25)" : "rgba(124,58,237,0.25)"}`
+                      : "0 1px 3px rgba(0,0,0,0.06)",
                   }}
-                  transition={{ duration: 0.6, ease: "easeOut" }}
-                  className={`absolute w-2 h-2 rounded-full ${
-                    showBurst === 0 ? ISLAND_STYLES[0].particle : ISLAND_STYLES[1].particle
-                  }`}
-                />
-              ))}
-            </div>
-          )}
-        </AnimatePresence>
+                  transition={{ duration: 0.4 }}
+                  className={`flex-1 rounded-2xl border-2 border-dashed p-2 space-y-1.5 overflow-y-auto relative ${theme.bin}`}
+                >
+                  {/* Empty state hint */}
+                  {items.length === 0 && !submitted && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <p className="text-[10px] text-text-secondary/30 font-semibold">
+                        Drop items here
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Particle burst on drop */}
+                  {lastDropped && lastDropped.bucket === bucketIdx && (
+                    <ParticleBurst
+                      key={lastDropped.key}
+                      count={8}
+                      colors={theme.particle}
+                      originX="50%"
+                      originY="20%"
+                      spread={50}
+                    />
+                  )}
+
+                  {/* Placed items */}
+                  <AnimatePresence>
+                    {items.map((item) => {
+                      const ok =
+                        submitted &&
+                        placements[item.idx] === question.items[item.idx].correctBucket;
+                      const bad = submitted && !ok;
+                      return (
+                        <motion.div
+                          key={item.idx}
+                          initial={{ opacity: 0, scale: 0.3, y: -40 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          transition={SPRING.bouncy}
+                          className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold shadow-sm ${
+                            ok
+                              ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                              : bad
+                              ? "bg-rose-50 border-rose-300 text-rose-800"
+                              : theme.item
+                          }`}
+                        >
+                          {submitted && (
+                            <span className="mr-1 text-[10px]">
+                              {ok ? "✓" : "✗"}
+                            </span>
+                          )}
+                          {item.label}
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
+                </motion.div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Results */}
@@ -359,7 +301,9 @@ export default function BucketSort({
           }`}
         >
           <p className="font-bold text-base mb-1">
-            {allCorrect ? "🎯 Perfect sort!" : `${correctCount}/${question.items.length} correct`}
+            {allCorrect
+              ? "🎯 Perfect sort!"
+              : `${correctCount}/${question.items.length} correct`}
           </p>
           <p className="leading-relaxed">{question.explanation}</p>
         </motion.div>
@@ -367,7 +311,9 @@ export default function BucketSort({
 
       {allPlaced && (
         <Button
-          onClick={submitted ? () => onAnswer(allCorrect) : () => setSubmitted(true)}
+          onClick={
+            submitted ? () => onAnswer(allCorrect) : () => setSubmitted(true)
+          }
           className="w-full"
         >
           {submitted ? "Continue" : "Check Answer"}

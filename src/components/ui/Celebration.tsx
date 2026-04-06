@@ -3,11 +3,31 @@
 import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Star, Fire, Medal, Crown } from "@phosphor-icons/react";
+import Image from "next/image";
+
+const BADGE_IMAGES: Record<string, string> = {
+  "first-steps": "first_steps.png",
+  "quick-learner": "quick_learner.png",
+  "module-master": "module_master.png",
+  "double-down": "double_down.png",
+  "property-scholar": "property_scholar.png",
+  "century": "century.png",
+  "xp-hunter": "xp_hunter.png",
+  "xp-legend": "xp_legend.png",
+  "on-fire": "on_fire.png",
+  "week-warrior": "week_warrior.png",
+  "unstoppable": "unstoppable.png",
+  "perfectionist": "perfectionist.png",
+  "flawless": "flawless.png",
+  "informed-buyer": "informed_buyer.png",
+  "property-analyst": "property_analyst.png",
+  "portfolio-strategist": "portfolio_strategist.png",
+};
 
 type CelebrationEvent =
   | { type: "lesson-complete"; score: number; xp: number; passed: boolean }
   | { type: "level-up"; newLevel: number; levelName: string }
-  | { type: "badge-unlock"; badgeName: string; badgeIcon: string; badgeTier: string }
+  | { type: "badge-unlock"; badgeName: string; badgeIcon: string; badgeTier: string; badgeId?: string }
   | { type: "streak-milestone"; days: number };
 
 // Simple confetti using DOM elements (no canvas dependency issues)
@@ -94,7 +114,11 @@ function CelebrationModal({
         };
       case "badge-unlock":
         return {
-          icon: <span className="text-5xl">{event.badgeIcon}</span>,
+          icon: event.badgeId && BADGE_IMAGES[event.badgeId] ? (
+            <Image src={`/badges/${BADGE_IMAGES[event.badgeId]}`} alt={event.badgeName} width={80} height={80} className="w-20 h-20 rounded-xl object-cover" />
+          ) : (
+            <span className="text-5xl">{event.badgeIcon}</span>
+          ),
           bg: event.badgeTier === "diamond" ? "from-cyan-400 to-blue-500"
             : event.badgeTier === "gold" ? "from-yellow-400 to-amber-500"
             : event.badgeTier === "silver" ? "from-slate-300 to-slate-400"

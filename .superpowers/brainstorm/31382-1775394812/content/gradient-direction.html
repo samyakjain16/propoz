@@ -1,0 +1,85 @@
+<h2>What gradient direction feels right?</h2>
+<p class="subtitle">Your app currently has a clean flat/white aesthetic. Which of these gradient directions matches your vision?</p>
+
+<div class="cards">
+
+  <!-- Option A: Dark Premium -->
+  <div class="card" data-choice="dark-premium" onclick="toggleSelect(this)">
+    <div class="card-image" style="height:220px;background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0d2d3a 100%);display:flex;flex-direction:column;gap:10px;padding:16px;overflow:hidden;position:relative;">
+      <!-- Ambient glow -->
+      <div style="position:absolute;top:-40px;left:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(13,148,136,0.4) 0%,transparent 70%);pointer-events:none;"></div>
+      <div style="position:absolute;bottom:-30px;right:-20px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,0.3) 0%,transparent 70%);pointer-events:none;"></div>
+      <!-- Fake card -->
+      <div style="background:linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03));border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:12px;backdrop-filter:blur(8px);position:relative;z-index:1;">
+        <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Module 1</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;">Understanding Property</div>
+        <div style="height:4px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;">
+          <div style="width:45%;height:100%;background:linear-gradient(90deg,#0d9488,#14b8a6);border-radius:4px;"></div>
+        </div>
+      </div>
+      <!-- Fake stat pill -->
+      <div style="display:flex;gap:8px;position:relative;z-index:1;">
+        <div style="background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(249,115,22,0.1));border:1px solid rgba(245,158,11,0.3);border-radius:999px;padding:4px 10px;font-size:10px;font-weight:700;color:#fbbf24;">🔥 5 Streak</div>
+        <div style="background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(99,102,241,0.1));border:1px solid rgba(139,92,246,0.3);border-radius:999px;padding:4px 10px;font-size:10px;font-weight:700;color:#a78bfa;">⭐ 240 XP</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Dark Premium</h3>
+      <p>Deep dark backgrounds with glassy cards and vibrant gradient accents. Feels high-end, like a crypto/finance app. Bold contrast, atmospheric glow.</p>
+    </div>
+  </div>
+
+  <!-- Option B: Vibrant Light -->
+  <div class="card" data-choice="vibrant-light" onclick="toggleSelect(this)">
+    <div class="card-image" style="height:220px;background:linear-gradient(160deg,#f0fdf9 0%,#eff6ff 50%,#faf5ff 100%);display:flex;flex-direction:column;gap:10px;padding:16px;overflow:hidden;position:relative;">
+      <!-- Gradient blobs -->
+      <div style="position:absolute;top:-20px;right:-20px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,0.15) 0%,transparent 70%);"></div>
+      <div style="position:absolute;bottom:-20px;left:20px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,0.15) 0%,transparent 70%);"></div>
+      <!-- Colorful module card -->
+      <div style="background:linear-gradient(135deg,#0d9488,#0891b2);border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(13,148,136,0.25);position:relative;z-index:1;">
+        <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Module 1 · Free</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:6px;">Understanding Property</div>
+        <div style="height:4px;background:rgba(255,255,255,0.25);border-radius:4px;overflow:hidden;">
+          <div style="width:45%;height:100%;background:#fff;border-radius:4px;"></div>
+        </div>
+      </div>
+      <!-- Stat chips -->
+      <div style="display:flex;gap:8px;position:relative;z-index:1;">
+        <div style="background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:999px;padding:4px 10px;font-size:10px;font-weight:700;color:#92400e;box-shadow:0 2px 8px rgba(245,158,11,0.2);">🔥 5 Streak</div>
+        <div style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-radius:999px;padding:4px 10px;font-size:10px;font-weight:700;color:#5b21b6;box-shadow:0 2px 8px rgba(139,92,246,0.2);">⭐ 240 XP</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Vibrant Light</h3>
+      <p>Light base (near-white) with colorful gradient cards, pills, and headers. Energetic and playful — like Duolingo or Notion with personality. Cards pop with color.</p>
+    </div>
+  </div>
+
+  <!-- Option C: Soft Mesh -->
+  <div class="card" data-choice="soft-mesh" onclick="toggleSelect(this)">
+    <div class="card-image" style="height:220px;background:conic-gradient(from 180deg at 50% 50%,#e0f7f4 0deg,#f3f0ff 120deg,#fff7ed 240deg,#e0f7f4 360deg);display:flex;flex-direction:column;gap:10px;padding:16px;overflow:hidden;position:relative;">
+      <!-- Soft noise-like blobs -->
+      <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 20% 20%,rgba(13,148,136,0.12) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(139,92,246,0.1) 0%,transparent 50%),radial-gradient(ellipse at 60% 10%,rgba(245,158,11,0.08) 0%,transparent 40%);"></div>
+      <!-- Frosted card -->
+      <div style="background:rgba(255,255,255,0.7);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.8);border-radius:16px;padding:12px;box-shadow:0 4px 16px rgba(0,0,0,0.06);position:relative;z-index:1;">
+        <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Module 1</div>
+        <div style="font-size:14px;font-weight:700;color:#1e293b;margin-bottom:6px;">Understanding Property</div>
+        <div style="height:4px;background:rgba(0,0,0,0.06);border-radius:4px;overflow:hidden;">
+          <div style="width:45%;height:100%;background:linear-gradient(90deg,#0d9488,#8b5cf6);border-radius:4px;"></div>
+        </div>
+      </div>
+      <!-- Frosted pills -->
+      <div style="display:flex;gap:8px;position:relative;z-index:1;">
+        <div style="background:rgba(255,255,255,0.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.8);border-radius:999px;padding:4px 10px;font-size:10px;font-weight:700;color:#92400e;">🔥 5 Streak</div>
+        <div style="background:rgba(255,255,255,0.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.8);border-radius:999px;padding:4px 10px;font-size:10px;font-weight:700;color:#5b21b6;">⭐ 240 XP</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Soft Mesh / Frosted</h3>
+      <p>Mesh/conic gradient background with frosted-glass (glassmorphism) cards. Elegant and modern — soft rainbow pastels behind blur cards. Subtle but clearly not plain white.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:16px;text-align:center;">Click a card to select it, then let me know in the terminal.</p>

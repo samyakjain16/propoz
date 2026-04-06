@@ -67,82 +67,91 @@ export default function BalanceScale({
         <p className="text-center text-xs text-text-secondary">Tap items to place them on the scale</p>
       )}
 
-      {/* Scale — fulcrum + beam bar only (decorative) */}
+      {/* Scale — fulcrum + tilting beam with pans */}
       <div className="flex flex-col items-center">
         <div className="w-0 h-0 border-l-[20px] border-r-[20px] border-b-[24px] border-l-transparent border-r-transparent border-b-navy/15" />
         <motion.div
           animate={{ rotate: tilt }}
           transition={{ type: "spring", stiffness: 80, damping: 8, mass: 1.5 }}
-          className="w-full max-w-[380px] -mt-1"
+          className="w-full max-w-[420px] -mt-1"
           style={{ transformOrigin: "center top" }}
         >
+          {/* Beam bar */}
           <div className="h-2.5 bg-gradient-to-r from-teal-400 via-navy/20 to-violet-400 rounded-full mx-6 shadow-inner" />
+
+          {/* Pans — rotate inside the beam so they tilt together */}
+          <div className="grid grid-cols-2 gap-3 mt-3 px-1">
+            {/* Left pan — Income */}
+            <motion.div
+              animate={{ rotate: -tilt }}
+              transition={{ type: "spring", stiffness: 80, damping: 8, mass: 1.5 }}
+              className="bg-gradient-to-b from-teal-50 to-teal-100/50 border-2 border-teal-300/40 rounded-2xl min-h-[90px] p-3 shadow-inner"
+            >
+              <div className="flex items-center gap-1.5 mb-2">
+                <span className="text-base">💰</span>
+                <span className="text-[9px] font-extrabold text-teal-700 uppercase tracking-widest">{question.leftLabel}</span>
+              </div>
+              <div className="space-y-1.5">
+                <AnimatePresence>
+                  {leftItems.map((item) => (
+                    <motion.div
+                      key={item.idx}
+                      initial={{ opacity: 0, y: -20, scale: 0.7 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.6 }}
+                      transition={SPRING.bouncy}
+                      onClick={() => phase === "place" && togglePlace(item.idx)}
+                      className="bg-white/80 border border-teal-200 rounded-xl px-2 py-1.5 cursor-pointer hover:opacity-70 transition-opacity"
+                    >
+                      <div className="text-xs font-semibold text-navy leading-tight">{item.label}</div>
+                      <div className="text-[10px] font-bold text-teal-600 tabular-nums">${item.value.toLocaleString()}/mo</div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+              {leftTotal > 0 && (
+                <div className="mt-2 text-center text-sm font-extrabold text-teal-700 tabular-nums">
+                  ${leftTotal.toLocaleString()}/mo
+                </div>
+              )}
+            </motion.div>
+
+            {/* Right pan — Costs */}
+            <motion.div
+              animate={{ rotate: -tilt }}
+              transition={{ type: "spring", stiffness: 80, damping: 8, mass: 1.5 }}
+              className="bg-gradient-to-b from-rose-50 to-rose-100/50 border-2 border-rose-300/40 rounded-2xl min-h-[90px] p-3 shadow-inner"
+            >
+              <div className="flex items-center gap-1.5 mb-2">
+                <span className="text-base">💸</span>
+                <span className="text-[9px] font-extrabold text-rose-700 uppercase tracking-widest">{question.rightLabel}</span>
+              </div>
+              <div className="space-y-1.5">
+                <AnimatePresence>
+                  {rightItems.map((item) => (
+                    <motion.div
+                      key={item.idx}
+                      initial={{ opacity: 0, y: -20, scale: 0.7 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.6 }}
+                      transition={SPRING.bouncy}
+                      onClick={() => phase === "place" && togglePlace(item.idx)}
+                      className="bg-white/80 border border-rose-200 rounded-xl px-2 py-1.5 cursor-pointer hover:opacity-70 transition-opacity"
+                    >
+                      <div className="text-xs font-semibold text-navy leading-tight">{item.label}</div>
+                      <div className="text-[10px] font-bold text-rose-600 tabular-nums">${item.value.toLocaleString()}/mo</div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+              {rightTotal > 0 && (
+                <div className="mt-2 text-center text-sm font-extrabold text-rose-700 tabular-nums">
+                  ${rightTotal.toLocaleString()}/mo
+                </div>
+              )}
+            </motion.div>
+          </div>
         </motion.div>
-      </div>
-
-      {/* Pans side by side — normal flow, no absolute positioning */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Left pan — Income */}
-        <div className="bg-gradient-to-b from-teal-50 to-teal-100/50 border-2 border-teal-300/40 rounded-2xl min-h-[90px] p-3 shadow-inner">
-          <div className="flex items-center gap-1.5 mb-2">
-            <span className="text-base">💰</span>
-            <span className="text-[9px] font-extrabold text-teal-700 uppercase tracking-widest">{question.leftLabel}</span>
-          </div>
-          <div className="space-y-1.5">
-            <AnimatePresence>
-              {leftItems.map((item) => (
-                <motion.div
-                  key={item.idx}
-                  initial={{ opacity: 0, y: -20, scale: 0.7 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.6 }}
-                  transition={SPRING.bouncy}
-                  onClick={() => phase === "place" && togglePlace(item.idx)}
-                  className="bg-white/80 border border-teal-200 rounded-xl px-2 py-1.5 cursor-pointer hover:opacity-70 transition-opacity"
-                >
-                  <div className="text-xs font-semibold text-navy leading-tight">{item.label}</div>
-                  <div className="text-[10px] font-bold text-teal-600 tabular-nums">${item.value.toLocaleString()}/mo</div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-          {leftTotal > 0 && (
-            <div className="mt-2 text-center text-sm font-extrabold text-teal-700 tabular-nums">
-              ${leftTotal.toLocaleString()}/mo
-            </div>
-          )}
-        </div>
-
-        {/* Right pan — Costs */}
-        <div className="bg-gradient-to-b from-rose-50 to-rose-100/50 border-2 border-rose-300/40 rounded-2xl min-h-[90px] p-3 shadow-inner">
-          <div className="flex items-center gap-1.5 mb-2">
-            <span className="text-base">💸</span>
-            <span className="text-[9px] font-extrabold text-rose-700 uppercase tracking-widest">{question.rightLabel}</span>
-          </div>
-          <div className="space-y-1.5">
-            <AnimatePresence>
-              {rightItems.map((item) => (
-                <motion.div
-                  key={item.idx}
-                  initial={{ opacity: 0, y: -20, scale: 0.7 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.6 }}
-                  transition={SPRING.bouncy}
-                  onClick={() => phase === "place" && togglePlace(item.idx)}
-                  className="bg-white/80 border border-rose-200 rounded-xl px-2 py-1.5 cursor-pointer hover:opacity-70 transition-opacity"
-                >
-                  <div className="text-xs font-semibold text-navy leading-tight">{item.label}</div>
-                  <div className="text-[10px] font-bold text-rose-600 tabular-nums">${item.value.toLocaleString()}/mo</div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-          {rightTotal > 0 && (
-            <div className="mt-2 text-center text-sm font-extrabold text-rose-700 tabular-nums">
-              ${rightTotal.toLocaleString()}/mo
-            </div>
-          )}
-        </div>
       </div>
 
       {phase === "place" && allPlaced && (

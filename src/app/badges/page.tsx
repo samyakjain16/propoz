@@ -19,12 +19,13 @@ export default function BadgesPage() {
 
   if (!progress) return null;
 
-  const unlocked = BADGE_DEFINITIONS.filter((b) => progress.badges.includes(b.id));
-  const locked = BADGE_DEFINITIONS.filter((b) => !progress.badges.includes(b.id));
+  // TODO: TEMP — show all badges as unlocked for preview
+  const unlocked = BADGE_DEFINITIONS;
+  const locked: typeof BADGE_DEFINITIONS = [];
 
   return (
     <main className="min-h-screen bg-background pb-24">
-      <div className="bg-surface border-b border-border px-4 py-4">
+      <div className="px-4 py-4 border-b border-white/30" style={{ background: "linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 50%, #eef2ff 100%)" }}>
         <div className="max-w-3xl mx-auto">
           <button
             onClick={() => router.push("/learn")}

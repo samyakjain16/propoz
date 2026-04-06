@@ -1,0 +1,98 @@
+<h2>Which gradient style appeals to you?</h2>
+<p class="subtitle">All of these use multi-color gradients. Pick the vibe that feels right for the app.</p>
+
+<div class="cards">
+
+  <!-- Style 1: Aurora / Candy -->
+  <div class="card" data-choice="aurora" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:14px;background:#fafafa;display:flex;flex-direction:column;gap:8px;">
+      <div style="border-radius:14px;padding:16px;background:linear-gradient(135deg,#667eea 0%,#764ba2 50%,#f093fb 100%);box-shadow:0 8px 24px rgba(102,126,234,0.35);">
+        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:1px;">Module 1 · Free</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;margin-top:3px;">Understanding Property</div>
+        <div style="margin-top:10px;height:3px;background:rgba(255,255,255,0.25);border-radius:4px;"><div style="width:45%;height:100%;background:#fff;border-radius:4px;"></div></div>
+      </div>
+      <div style="border-radius:14px;padding:16px;background:linear-gradient(135deg,#f093fb 0%,#f5576c 50%,#fda085 100%);box-shadow:0 8px 24px rgba(245,87,108,0.3);">
+        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:1px;">Module 2 · Premium</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;margin-top:3px;">Finance & Borrowing</div>
+        <div style="margin-top:10px;height:3px;background:rgba(255,255,255,0.25);border-radius:4px;"><div style="width:0%;height:100%;background:#fff;border-radius:4px;"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="border-radius:12px;padding:10px;text-align:center;background:linear-gradient(135deg,#fddb92,#d1fdff);box-shadow:0 3px 10px rgba(0,0,0,0.08);">
+          <div style="font-size:18px;font-weight:800;color:#7c3aed;">240</div>
+          <div style="font-size:9px;font-weight:700;color:#5b21b6;text-transform:uppercase;">Total XP</div>
+        </div>
+        <div style="border-radius:12px;padding:10px;text-align:center;background:linear-gradient(135deg,#fccb90,#d57eeb);box-shadow:0 3px 10px rgba(0,0,0,0.08);">
+          <div style="font-size:18px;font-weight:800;color:#9d174d;">5</div>
+          <div style="font-size:9px;font-weight:700;color:#be185d;text-transform:uppercase;">Streak</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Aurora / Candy</h3>
+      <p>Purple → violet → pink → peach. Dreamy and vibrant. Each module gets a distinct candy-colored gradient. Very eye-catching.</p>
+    </div>
+  </div>
+
+  <!-- Style 2: Modern Ocean -->
+  <div class="card" data-choice="ocean" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:14px;background:#fafafa;display:flex;flex-direction:column;gap:8px;">
+      <div style="border-radius:14px;padding:16px;background:linear-gradient(135deg,#0d9488 0%,#0ea5e9 60%,#6366f1 100%);box-shadow:0 8px 24px rgba(14,165,233,0.3);">
+        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:1px;">Module 1 · Free</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;margin-top:3px;">Understanding Property</div>
+        <div style="margin-top:10px;height:3px;background:rgba(255,255,255,0.25);border-radius:4px;"><div style="width:45%;height:100%;background:#fff;border-radius:4px;"></div></div>
+      </div>
+      <div style="border-radius:14px;padding:16px;background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#d946ef 100%);box-shadow:0 8px 24px rgba(139,92,246,0.3);">
+        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:1px;">Module 2 · Premium</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;margin-top:3px;">Finance & Borrowing</div>
+        <div style="margin-top:10px;height:3px;background:rgba(255,255,255,0.25);border-radius:4px;"><div style="width:0%;height:100%;background:#fff;border-radius:4px;"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="border-radius:12px;padding:10px;text-align:center;background:linear-gradient(135deg,#fef9c3,#fde68a,#fbbf24);box-shadow:0 3px 10px rgba(251,191,36,0.25);">
+          <div style="font-size:18px;font-weight:800;color:#92400e;">240</div>
+          <div style="font-size:9px;font-weight:700;color:#b45309;text-transform:uppercase;">Total XP</div>
+        </div>
+        <div style="border-radius:12px;padding:10px;text-align:center;background:linear-gradient(135deg,#fed7aa,#fb923c,#f97316);box-shadow:0 3px 10px rgba(249,115,22,0.25);">
+          <div style="font-size:18px;font-weight:800;color:#7c2d12;">5</div>
+          <div style="font-size:9px;font-weight:700;color:#9a3412;text-transform:uppercase;">Streak</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Modern Ocean</h3>
+      <p>Teal → sky blue → indigo → violet. Stays true to your existing brand teal but flows into richer colors. Professional and modern.</p>
+    </div>
+  </div>
+
+  <!-- Style 3: Sunset Warm -->
+  <div class="card" data-choice="sunset" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:14px;background:#fafafa;display:flex;flex-direction:column;gap:8px;">
+      <div style="border-radius:14px;padding:16px;background:linear-gradient(135deg,#f59e0b 0%,#ef4444 50%,#ec4899 100%);box-shadow:0 8px 24px rgba(239,68,68,0.3);">
+        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:1px;">Module 1 · Free</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;margin-top:3px;">Understanding Property</div>
+        <div style="margin-top:10px;height:3px;background:rgba(255,255,255,0.25);border-radius:4px;"><div style="width:45%;height:100%;background:#fff;border-radius:4px;"></div></div>
+      </div>
+      <div style="border-radius:14px;padding:16px;background:linear-gradient(135deg,#10b981 0%,#06b6d4 50%,#3b82f6 100%);box-shadow:0 8px 24px rgba(6,182,212,0.3);">
+        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:1px;">Module 2 · Premium</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;margin-top:3px;">Finance & Borrowing</div>
+        <div style="margin-top:10px;height:3px;background:rgba(255,255,255,0.25);border-radius:4px;"><div style="width:0%;height:100%;background:#fff;border-radius:4px;"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="border-radius:12px;padding:10px;text-align:center;background:linear-gradient(135deg,#a7f3d0,#34d399,#10b981);box-shadow:0 3px 10px rgba(16,185,129,0.2);">
+          <div style="font-size:18px;font-weight:800;color:#064e3b;">240</div>
+          <div style="font-size:9px;font-weight:700;color:#065f46;text-transform:uppercase;">Total XP</div>
+        </div>
+        <div style="border-radius:12px;padding:10px;text-align:center;background:linear-gradient(135deg,#bfdbfe,#60a5fa,#3b82f6);box-shadow:0 3px 10px rgba(59,130,246,0.2);">
+          <div style="font-size:18px;font-weight:800;color:#1e3a8a;">5</div>
+          <div style="font-size:9px;font-weight:700;color:#1e40af;text-transform:uppercase;">Streak</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Complementary Pairs</h3>
+      <p>Each module gets a completely different vibrant gradient pair. Amber→red→pink, teal→cyan→blue. High contrast, lots of energy per card.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:16px;text-align:center;">Select one (or tell me in terminal if you want a mix). These would apply to module cards + header area first.</p>

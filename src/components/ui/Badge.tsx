@@ -2,35 +2,61 @@
 
 import { motion } from "framer-motion";
 import { BadgeDefinition } from "@/lib/types";
+import { Lock } from "@phosphor-icons/react";
+import Image from "next/image";
+
+// Map badge IDs to image filenames in /public/badges/
+const BADGE_IMAGES: Record<string, string> = {
+  "first-steps": "first_steps.png",
+  "quick-learner": "quick_learner.png",
+  "module-master": "module_master.png",
+  "double-down": "double_down.png",
+  "property-scholar": "property_scholar.png",
+  "century": "century.png",
+  "xp-hunter": "xp_hunter.png",
+  "xp-legend": "xp_legend.png",
+  "on-fire": "on_fire.png",
+  "week-warrior": "week_warrior.png",
+  "unstoppable": "unstoppable.png",
+  "perfectionist": "perfectionist.png",
+  "flawless": "flawless.png",
+  "informed-buyer": "informed_buyer.png",
+  "property-analyst": "property_analyst.png",
+  "portfolio-strategist": "portfolio_strategist.png",
+};
 
 const TIER_STYLES = {
   bronze: {
-    bg: "from-amber-600 to-amber-700",
-    ring: "ring-amber-300",
-    shadow: "shadow-[0_0_16px_rgba(217,119,6,0.3)]",
-    shimmer: "from-amber-300/0 via-amber-200/40 to-amber-300/0",
+    ring: "ring-amber-400/60",
+    shadow: "shadow-[0_0_16px_rgba(217,119,6,0.35)]",
+    shimmer: "from-amber-300/0 via-amber-200/50 to-amber-300/0",
     label: "text-amber-700 bg-amber-100",
+    cardBg: "linear-gradient(135deg, #ffedd5, #fed7aa, #fdba74)",
+    cardShadow: "0 4px 16px rgba(249,115,22,0.18)",
   },
   silver: {
-    bg: "from-slate-400 to-slate-500",
-    ring: "ring-slate-300",
+    ring: "ring-slate-300/60",
     shadow: "shadow-[0_0_16px_rgba(148,163,184,0.4)]",
     shimmer: "from-slate-200/0 via-white/50 to-slate-200/0",
     label: "text-slate-600 bg-slate-100",
+    cardBg: "linear-gradient(135deg, #f1f5f9, #e2e8f0, #f8fafc)",
+    cardShadow: "0 4px 16px rgba(148,163,184,0.2)",
   },
   gold: {
-    bg: "from-yellow-400 to-amber-500",
-    ring: "ring-yellow-300",
-    shadow: "shadow-[0_0_20px_rgba(234,179,8,0.4)]",
+    ring: "ring-yellow-400/60",
+    shadow: "shadow-[0_0_20px_rgba(234,179,8,0.45)]",
     shimmer: "from-yellow-200/0 via-white/60 to-yellow-200/0",
     label: "text-yellow-700 bg-yellow-100",
+    cardBg: "linear-gradient(135deg, #fef9c3, #fef08a, #fde68a)",
+    cardShadow: "0 4px 20px rgba(234,179,8,0.25)",
   },
   diamond: {
-    bg: "from-cyan-400 to-blue-500",
-    ring: "ring-cyan-300",
-    shadow: "shadow-[0_0_24px_rgba(6,182,212,0.4)]",
+    ring: "ring-cyan-400/60",
+    shadow: "shadow-[0_0_24px_rgba(6,182,212,0.45)]",
     shimmer: "from-cyan-200/0 via-white/70 to-cyan-200/0",
     label: "text-cyan-700 bg-cyan-100",
+    cardBg: "linear-gradient(135deg, #ecfeff, #cffafe, #e0f2fe)",
+    cardShadow: "0 4px 20px rgba(6,182,212,0.2)",
   },
 };
 
@@ -45,13 +71,10 @@ export function BadgeIcon({
   size?: "sm" | "md" | "lg";
   animate?: boolean;
 }) {
-  const sizeClasses = {
-    sm: "w-12 h-12",
-    md: "w-16 h-16",
-    lg: "w-24 h-24",
-  };
-  const emojiSizes = { sm: "text-xl", md: "text-2xl", lg: "text-4xl" };
+  const sizeClasses = { sm: "w-14 h-14", md: "w-18 h-18", lg: "w-24 h-24" };
+  const imgSizes = { sm: 56, md: 72, lg: 96 };
   const tier = TIER_STYLES[badge.tier];
+  const imgFile = BADGE_IMAGES[badge.id];
 
   return (
     <motion.div
@@ -60,35 +83,47 @@ export function BadgeIcon({
       transition={shouldAnimate ? { type: "spring", stiffness: 150, damping: 12 } : undefined}
       className="relative"
     >
-      {/* Badge shape */}
       <div
         className={`
-          ${sizeClasses[size]} rounded-2xl flex items-center justify-center relative overflow-hidden
+          ${sizeClasses[size]} rounded-2xl relative overflow-hidden
           ${unlocked
-            ? `bg-gradient-to-br ${tier.bg} ${tier.ring} ring-2 ring-offset-2 ${tier.shadow}`
-            : "bg-slate-200 ring-2 ring-slate-200 ring-offset-2"
+            ? `${tier.ring} ring-2 ring-offset-2 ${tier.shadow}`
+            : "ring-2 ring-slate-200 ring-offset-2"
           }
         `}
       >
         {/* Shimmer effect for unlocked */}
         {unlocked && (
           <motion.div
-            animate={{ x: [-60, 60] }}
+            animate={{ x: [-80, 80] }}
             transition={{ duration: 2, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
-            className={`absolute inset-y-0 w-8 bg-gradient-to-r ${tier.shimmer} skew-x-[-20deg]`}
+            className={`absolute inset-y-0 w-10 bg-gradient-to-r ${tier.shimmer} skew-x-[-20deg] z-20`}
           />
         )}
 
-        {/* Emoji */}
-        <span className={`${emojiSizes[size]} relative z-10 ${unlocked ? "" : "grayscale opacity-30"}`}>
-          {badge.icon}
-        </span>
+        {/* Badge image */}
+        {imgFile ? (
+          <Image
+            src={`/badges/${imgFile}`}
+            alt={badge.name}
+            width={imgSizes[size]}
+            height={imgSizes[size]}
+            className={`w-full h-full object-cover ${unlocked ? "" : "grayscale opacity-40"}`}
+          />
+        ) : (
+          /* Fallback for missing images */
+          <div className={`w-full h-full flex items-center justify-center ${unlocked ? "bg-gradient-to-br from-slate-700 to-slate-900" : "bg-slate-200"}`}>
+            <span className={`text-2xl ${unlocked ? "" : "grayscale opacity-30"}`}>{badge.icon}</span>
+          </div>
+        )}
       </div>
 
       {/* Lock overlay */}
       {!unlocked && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-slate-400 text-xs">🔒</span>
+        <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/20">
+          <div className="w-6 h-6 rounded-full bg-slate-300/80 flex items-center justify-center">
+            <Lock weight="bold" className="w-3.5 h-3.5 text-slate-500" />
+          </div>
         </div>
       )}
     </motion.div>
@@ -112,9 +147,10 @@ export function BadgeCard({
       animate={isNew ? { scale: 1, opacity: 1 } : undefined}
       className={`relative flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${
         unlocked
-          ? "border-border bg-white shadow-sm"
+          ? "border-transparent"
           : "border-border/50 bg-muted/50 opacity-60"
       }`}
+      style={unlocked ? { background: tier.cardBg, boxShadow: tier.cardShadow } : undefined}
     >
       <BadgeIcon badge={badge} unlocked={unlocked} size="md" animate={isNew} />
 

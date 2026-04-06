@@ -98,10 +98,12 @@ export default function SwipeCards({
       </div>
 
       {/* Card stack */}
-      <div className="relative rounded-3xl overflow-hidden" style={{ minHeight: "11rem" }}>
-        {/* Background color shift */}
-        <motion.div className="absolute inset-0 rounded-3xl bg-rose-500 pointer-events-none" style={{ opacity: bgLeft }} />
-        <motion.div className="absolute inset-0 rounded-3xl bg-emerald-500 pointer-events-none" style={{ opacity: bgRight }} />
+      <div className="relative rounded-3xl" style={{ minHeight: "11rem" }}>
+        {/* Background color shift - own overflow-hidden so rounded corners clip but card can drag freely */}
+        <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
+          <motion.div className="absolute inset-0 bg-rose-500" style={{ opacity: bgLeft }} />
+          <motion.div className="absolute inset-0 bg-emerald-500" style={{ opacity: bgRight }} />
+        </div>
 
         {/* Ghost cards for stack depth */}
         {remaining > 2 && (
